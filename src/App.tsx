@@ -1,5 +1,5 @@
 import Navbar from './components/Navbar';
-import Hero from './components/Hero';
+import Hero from './components/Hero/Hero';
 
 export default function App() {
   const handleBookDemo = () => {

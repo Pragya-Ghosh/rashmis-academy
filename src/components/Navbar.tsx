@@ -1,21 +1,44 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  Home,
+  Mail,
+  Menu,
+  PlayCircle,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+import logo from '../assets/logo.png';
 
 interface NavLink {
   label: string;
   href: string;
+  icon: LucideIcon;
 }
 
 const NAV_LINKS: NavLink[] = [
-  { label: 'Home', href: '#index' },
-  { label: 'About', href: '#about' },
-  { label: 'Videos', href: '#videos' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', href: '#index', icon: Home },
+  { label: 'About', href: '#about', icon: BookOpen },
+  { label: 'Videos', href: '#videos', icon: PlayCircle },
+  { label: 'Contact', href: '#contact', icon: Mail },
 ];
+
+const CONTACT_HREF = '#contact';
+const INLINE_LINKS = NAV_LINKS.filter((l) => l.href !== CONTACT_HREF);
 
 export default function Navbar() {
   const [open, setOpen] = useState<boolean>(false);
   const [active, setActive] = useState<string>(NAV_LINKS[0].href);
+  const [scrolled, setScrolled] = useState<boolean>(false);
+
+  // Give the header a frosted backdrop (and shrink it) once the page scrolls
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Highlight the link for whichever section is currently in view
   useEffect(() => {
@@ -47,68 +70,151 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const linkClasses = (href: string) =>
-    `block rounded-full transition-colors duration-200 ${
-      active === href
-        ? 'bg-[#C85A32]/12 text-[#C85A32]'
-        : 'text-[#334155] hover:bg-[#1E2B45]/5 hover:text-[#1E2B45]'
-    }`;
-
   return (
-    <header className="fixed top-0 left-0 right-0 z-30 px-6 pt-10 sm:pt-12 lg:pt-14 flex flex-col items-end md:items-center pointer-events-none">
-      {/* Desktop: floating pill */}
-      <nav
-        aria-label="Main"
-        className="pointer-events-auto hidden md:block rounded-full border border-white/70 bg-white/60 backdrop-blur-xl p-1.5 shadow-[0_10px_30px_-14px_rgba(30,43,69,0.3)]"
-      >
-        <ul className="flex items-center gap-1 text-[18px] font-medium">
-          {NAV_LINKS.map((link) => (
-            <li key={link.label}>
-              <a
-                href={link.href}
-                onClick={() => setActive(link.href)}
-                aria-current={active === link.href ? 'true' : undefined}
-                className={`${linkClasses(link.href)} px-6 py-2.5`}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <header
+      className={`fixed top-0 left-0 right-0 z-30 px-6 sm:px-12 lg:px-24 flex flex-col transition-all duration-300 ${
+        scrolled
+          ? 'pointer-events-auto pt-3 pb-3 bg-white/70 backdrop-blur-xl shadow-[0_10px_30px_-20px_rgba(30,43,69,0.4)]'
+          : 'pointer-events-none pt-8 sm:pt-10 lg:pt-12'
+      }`}
+    >
+      {/* Aligns both sides to the vertical midpoint of the tallest item (the logo mark) */}
+      <div className="w-full flex items-center justify-between gap-6">
+        {/* Brand logo and wordmark on the left, aligned with the Hero column */}
+        <a
+          href="#index"
+          onClick={() => {
+            setActive('#index');
+            setOpen(false);
+          }}
+          className="pointer-events-auto lg:ml-[2vw] xl:ml-[4vw] inline-flex items-center gap-4 sm:gap-6 font-brand uppercase text-navy"
+        >
+          {/* negative margin cancels the PNG's transparent padding so the mark lines up with the Hero text */}
+          <img
+            src={logo}
+            alt=""
+            aria-hidden="true"
+            className={`object-contain mix-blend-multiply shrink-0 transition-all duration-300 ${
+              scrolled
+                ? '-ml-1.5 h-12 w-12 sm:h-14 sm:w-14'
+                : '-ml-2 h-20 w-20 sm:-ml-2.5 sm:h-24 sm:w-24 xl:-ml-3 xl:h-28 xl:w-28'
+            }`}
+          />
+          <span className="flex flex-col leading-[1.1]">
+            <span
+              className={`font-bold tracking-[0.12em] transition-all duration-300 ${
+                scrolled ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl xl:text-[2.15rem]'
+              }`}
+            >
+              Rashmi&apos;s
+            </span>
+            <span
+              className={`font-semibold tracking-[0.34em] text-navy/80 transition-all duration-300 ${
+                scrolled ? 'text-[0.7rem] sm:text-xs' : 'text-sm sm:text-base xl:text-[1.2rem]'
+              }`}
+            >
+              Academy
+            </span>
+          </span>
+        </a>
 
-      {/* Mobile: round toggle + dropdown card */}
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-label="Toggle menu"
-        aria-expanded={open}
-        aria-controls="mobile-menu"
-        className="pointer-events-auto md:hidden flex h-12 w-12 items-center justify-center rounded-full border border-white/70 bg-white/60 backdrop-blur-xl text-[#1E2B45] shadow-[0_10px_30px_-14px_rgba(30,43,69,0.3)] cursor-pointer"
-      >
-        {open ? <X size={22} /> : <Menu size={22} />}
-      </button>
+        {/* Desktop: vertically centered with the brand block on the right */}
+        <nav
+          aria-label="Main"
+          className="pointer-events-auto hidden md:flex items-center self-center gap-7 lg:gap-9 lg:mr-[2vw] xl:mr-[4vw]"
+        >
+          <ul className="flex items-center gap-7 lg:gap-9">
+            {INLINE_LINKS.map(({ label, href }) => {
+              const isActive = active === href;
+              return (
+                <li key={label}>
+                  <a
+                    href={href}
+                    onClick={() => setActive(href)}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`relative py-1.5 text-[16px] lg:text-[17px] font-medium transition-colors duration-200 ${
+                      isActive ? 'text-terracotta-dark' : 'text-slate hover:text-navy'
+                    }`}
+                  >
+                    {label}
+                    <span
+                      aria-hidden="true"
+                      className={`block h-0.5 rounded-full bg-terracotta transition-all duration-200 ${
+                        isActive ? 'w-full opacity-100' : 'w-0 opacity-0'
+                      }`}
+                    />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
 
+          <a
+            href={CONTACT_HREF}
+            onClick={() => setActive(CONTACT_HREF)}
+            aria-current={active === CONTACT_HREF ? 'true' : undefined}
+            className="group inline-flex h-14 items-center gap-1.5 rounded-full bg-terracotta hover:bg-terracotta-dark px-7 text-[16px] lg:text-[17px] font-semibold text-white shadow-[0_14px_28px_-10px_color-mix(in_srgb,var(--color-terracotta)_55%,transparent)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+          >
+            Contact us
+            <ArrowUpRight
+              size={18}
+              strokeWidth={2.25}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
+          </a>
+        </nav>
+
+        {/* Mobile: round toggle centered on the right */}
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-label="Toggle menu"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          className="pointer-events-auto md:hidden self-center flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-navy/10 bg-white/75 backdrop-blur-xl text-navy cursor-pointer"
+        >
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      {/* Mobile dropdown card */}
       {open && (
         <ul
           id="mobile-menu"
-          className="pointer-events-auto md:hidden mt-3 w-56 rounded-2xl border border-white/70 bg-white/85 backdrop-blur-xl p-2 shadow-[0_16px_40px_-16px_rgba(30,43,69,0.35)] flex flex-col text-[17px] font-medium"
+          className="pointer-events-auto md:hidden self-end mt-3 w-56 rounded-2xl border border-navy/10 bg-white/90 backdrop-blur-xl p-2 flex flex-col gap-1 text-[17px] font-medium"
         >
-          {NAV_LINKS.map((link) => (
-            <li key={link.label}>
-              <a
-                href={link.href}
-                onClick={() => {
-                  setActive(link.href);
-                  setOpen(false);
-                }}
-                aria-current={active === link.href ? 'true' : undefined}
-                className={`${linkClasses(link.href)} rounded-xl px-4 py-3`}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
+          {NAV_LINKS.map(({ label, href, icon: Icon }) => {
+            const isActive = active === href;
+            return (
+              <li key={label}>
+                <a
+                  href={href}
+                  onClick={() => {
+                    setActive(href);
+                    setOpen(false);
+                  }}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition-colors duration-200 ${
+                    isActive
+                      ? 'bg-terracotta/12 text-terracotta'
+                      : 'text-slate hover:bg-navy/5 hover:text-navy'
+                  }`}
+                >
+                  <span
+                    className={`flex h-7 w-7 items-center justify-center rounded-full ${
+                      isActive
+                        ? 'bg-terracotta/15 text-terracotta'
+                        : 'bg-navy/[0.07] text-navy/70'
+                    }`}
+                  >
+                    <Icon size={15} strokeWidth={2} />
+                  </span>
+                  <span>{label}</span>
+                </a>
+              </li>
+            );
+          })}
         </ul>
       )}
     </header>

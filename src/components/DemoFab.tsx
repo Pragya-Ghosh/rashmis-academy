@@ -12,14 +12,14 @@ interface DemoFabProps {
 }
 
 /**
- * Sticky "book a free demo class" circle for phones.
- * Tap it: the circle flips and stretches into a WhatsApp pill showing the
- * number. Tapping the pill opens the WhatsApp app (wa.me) on that chat.
+- Sticky "book a free demo class" circle for phones.
+- Tap it: the circle flips and stretches into a WhatsApp pill showing the
+- number. Tapping the pill opens the WhatsApp app (wa.me) on that chat.
  *
- * Rendered in a portal on <body> so no section's stacking context can ever
- * cover it while the page scrolls.
+- Rendered in a portal on <body> so no section's stacking context can ever
+- cover it while the page scrolls.
  */
-export default function DemoFab({ onOpen, className = '' }: DemoFabProps) {
+export default function DemoFab({ className = '' }: DemoFabProps) {
   const [open, setOpen] = useState<boolean>(false);
   const [hint, setHint] = useState<boolean>(false);
   const [pulse, setPulse] = useState<boolean>(true);
@@ -57,7 +57,6 @@ export default function DemoFab({ onOpen, className = '' }: DemoFabProps) {
   const handleOpen = () => {
     setHint(false);
     setOpen(true);
-    onOpen?.();
   };
 
   const chatHref = `${WHATSAPP_LINK}?text=${encodeURIComponent(CHAT_MESSAGE)}`;

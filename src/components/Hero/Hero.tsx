@@ -225,7 +225,7 @@ export default function Hero({ onBookDemo }: HeroProps) {
 
         {/* ================= MOBILE & TABLET PORTRAIT ================= */}
         <div className="lg:hidden">
-          <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 sm:gap-8 md:gap-10 px-6 pb-20 pt-36 sm:px-12 sm:pt-40">
+          <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 sm:gap-8 md:gap-10 px-6 pt-24 pb-14 sm:px-12 sm:pt-28 sm:pb-16 md:pt-32 md:pb-20">
             <div className="relative z-10 mx-auto max-w-[34rem] md:max-w-[38rem] text-center">
               <p className="text-[0.95rem] md:text-base font-semibold tracking-wide text-terracotta-dark">
                 ICSE &amp; CBSE · Classes 5–12

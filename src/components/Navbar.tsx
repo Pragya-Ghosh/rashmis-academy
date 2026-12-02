@@ -136,17 +136,17 @@ export default function Navbar() {
       <header
         className={`fixed top-0 left-0 right-0 z-30 px-6 sm:px-12 lg:px-24 flex flex-col transition-all duration-300 ${
           scrolled
-            ? 'pointer-events-auto pt-3 pb-3 bg-white/70 backdrop-blur-xl shadow-[0_10px_30px_-20px_rgba(30,43,69,0.4)]'
-            : 'pointer-events-none pt-5 sm:pt-10 lg:pt-12'
+            ? 'pointer-events-auto pt-2.5 pb-2.5 lg:pt-3 lg:pb-3 bg-white/70 backdrop-blur-xl shadow-[0_10px_30px_-20px_rgba(30,43,69,0.4)]'
+            : 'pointer-events-none pt-3.5 sm:pt-5 lg:pt-12'
         }`}
       >
         {/* Aligns both sides to the vertical midpoint of the tallest item (the logo mark) */}
-        <div className="w-full flex items-center justify-between gap-6">
+        <div className="w-full flex items-center justify-between gap-4 lg:gap-6">
           {/* Brand logo and wordmark on the left, aligned with the Hero column */}
           <a
             href="#home"
             onClick={(e) => handleLinkClick(e, '#home')}
-            className="pointer-events-auto lg:ml-[2vw] xl:ml-[4vw] inline-flex items-center gap-4 sm:gap-6 font-brand uppercase text-navy"
+            className="pointer-events-auto lg:ml-[2vw] xl:ml-[4vw] inline-flex items-center gap-2 sm:gap-3 lg:gap-6 font-brand uppercase text-navy"
           >
             {/* negative margin cancels the PNG's transparent padding so the mark lines up with the Hero text */}
             <img
@@ -155,21 +155,25 @@ export default function Navbar() {
               aria-hidden="true"
               className={`object-contain mix-blend-multiply shrink-0 transition-all duration-300 ${
                 scrolled
-                  ? '-ml-1.5 h-12 w-12 sm:h-14 sm:w-14'
-                  : '-ml-2 h-20 w-20 sm:-ml-2.5 sm:h-24 sm:w-24 xl:-ml-3 xl:h-28 xl:w-28'
+                  ? '-ml-1 h-10 w-10 sm:h-11 sm:w-11 lg:-ml-1.5 lg:h-14 lg:w-14'
+                  : '-ml-1.5 h-12 w-12 sm:h-14 sm:w-14 lg:-ml-2.5 lg:h-24 lg:w-24 xl:-ml-3 xl:h-28 xl:w-28'
               }`}
             />
             <span className="flex flex-col leading-[1.1]">
               <span
                 className={`font-bold tracking-[0.12em] transition-all duration-300 ${
-                  scrolled ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl xl:text-[2.15rem]'
+                  scrolled
+                    ? 'text-base sm:text-lg lg:text-xl'
+                    : 'text-lg sm:text-xl lg:text-3xl xl:text-[2.15rem]'
                 }`}
               >
                 Rashmi&apos;s
               </span>
               <span
                 className={`font-semibold tracking-[0.34em] text-navy/80 transition-all duration-300 ${
-                  scrolled ? 'text-[0.7rem] sm:text-xs' : 'text-sm sm:text-base xl:text-[1.2rem]'
+                  scrolled
+                    ? 'text-[0.65rem] sm:text-[0.7rem] lg:text-xs'
+                    : 'text-[0.7rem] sm:text-xs lg:text-base xl:text-[1.2rem]'
                 }`}
               >
                 Academy
@@ -231,9 +235,9 @@ export default function Navbar() {
             aria-label="Toggle menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="pointer-events-auto lg:hidden self-center flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/70 backdrop-blur-xl text-navy shadow-[0_8px_20px_-10px_rgba(30,43,69,0.35)] cursor-pointer transition-transform active:scale-95"
+            className="pointer-events-auto lg:hidden self-center flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/70 backdrop-blur-xl text-navy shadow-[0_8px_20px_-10px_rgba(30,43,69,0.35)] cursor-pointer transition-transform active:scale-95"
           >
-            {open ? <X size={22} /> : <Menu size={22} />}
+            {open ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
 

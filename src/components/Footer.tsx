@@ -50,7 +50,7 @@ export default function Footer() {
             </a>
 
             <p className="mt-4 text-sm sm:text-base leading-relaxed text-steel text-pretty">
-              Structured, patient English tuition for ICSE &amp; CBSE students in Classes 5–12—focused on grammar clarity, literature depth, and confident writing.
+              Structured, patient English tuition for ICSE &amp; CBSE students in Classes 5–12.
             </p>
           </div>
 

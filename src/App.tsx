@@ -2,6 +2,8 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero/Hero';
 import About from './components/About';
 import YouTubeSection from './components/YouTube';
+import ContactSection from './components/Contact';
+import Footer from './components/Footer';
 
 export default function App() {
   const handleBookDemo = () => {
@@ -18,6 +20,8 @@ export default function App() {
         <Hero onBookDemo={handleBookDemo} />
         <About />
         <YouTubeSection />
+        <ContactSection />
+        <Footer />
       </main>
     </div>
   );

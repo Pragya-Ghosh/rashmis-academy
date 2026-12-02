@@ -1,6 +1,6 @@
 // Replace with the real number
-export const WHATSAPP_DISPLAY = '+91 98765 43210';
-export const WHATSAPP_LINK = 'https://wa.me/919876543210'; // country code + number, digits only
+export const WHATSAPP_DISPLAY = '+91 88269 76758';
+export const WHATSAPP_LINK = 'https://wa.me/918826976758'; // country code + number, digits only
 
 interface WhatsAppIconProps {
   size?: number;

@@ -23,9 +23,9 @@ export interface YouTubeChannelConfig {
 }
 
 export const YOUTUBE_CHANNEL: YouTubeChannelConfig = {
-  channelName: "Rashmi's Academy",
-  handle: '@rashmisacademy',
-  channelUrl: 'https://www.youtube.com/@rashmisacademy',
+  channelName: "Smart Lit with Rashmi",
+  handle: '@Rashmi-2068',
+  channelUrl: 'https://www.youtube.com/@Rashmi-2068',
   latestVideoId: '',
   uploadsPlaylistId: '',
   videoTitle: 'Latest Lesson from the Channel',

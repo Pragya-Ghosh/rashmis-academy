@@ -21,7 +21,7 @@ export const CONTACT_INFO: ContactConfig = {
   phoneCallHref: `tel:${WHATSAPP_DISPLAY.replace(/[^\d+]/g, '')}`,
   whatsappHref: `${WHATSAPP_LINK}?text=${encodeURIComponent(DEMO_MESSAGE)}`,
   phoneAvailability: 'Available for both WhatsApp messages & direct voice calls',
-  email: 'rashmisacademy.english@gmail.com',
+  email: 'rashmineogi06@gmail.com',
   emailNote: 'For syllabus queries, batch timings, or parent consultations',
   youtubeName: YOUTUBE_CHANNEL.channelName,
   youtubeHandle: YOUTUBE_CHANNEL.handle,

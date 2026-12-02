@@ -1,6 +1,7 @@
 import Navbar from './components/Navbar';
 import Hero from './components/Hero/Hero';
 import About from './components/About';
+import YouTubeSection from './components/YouTube';
 
 export default function App() {
   const handleBookDemo = () => {
@@ -16,6 +17,7 @@ export default function App() {
       <main id="index">
         <Hero onBookDemo={handleBookDemo} />
         <About />
+        <YouTubeSection />
       </main>
     </div>
   );

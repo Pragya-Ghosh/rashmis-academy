@@ -36,7 +36,7 @@ export default function About({ photoSrc }: AboutProps) {
               Patient Guidance That Turns English Into a Strength
             </h2>
 
-            <p className="mt-4 sm:mt-5 text-base sm:text-lg leading-[1.72] text-steel text-justify lg:text-left lg:max-w-[38rem]">
+            <p className="mt-4 sm:mt-5 text-base sm:text-lg leading-[1.72] text-steel text-left lg:text-left lg:max-w-[38rem]">
               Many students lose marks in English not from lack of effort, but because grammar rules feel disconnected and literature answers feel vague. At Rashmi&apos;s Academy, every lesson focuses on clear structure, thoughtful reading, and expressive writing—helping students from Classes 5 to 12 walk into exams calm and well-prepared.
             </p>
           </div>

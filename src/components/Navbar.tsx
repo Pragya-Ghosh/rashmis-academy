@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import {
   ArrowUpRight,
   BookOpen,
@@ -18,7 +18,7 @@ interface NavLink {
 }
 
 const NAV_LINKS: NavLink[] = [
-  { label: 'Home', href: '#index', icon: Home },
+  { label: 'Home', href: '#home', icon: Home },
   { label: 'About', href: '#about', icon: BookOpen },
   { label: 'Videos', href: '#videos', icon: PlayCircle },
   { label: 'Contact', href: '#contact', icon: Mail },
@@ -27,37 +27,76 @@ const NAV_LINKS: NavLink[] = [
 const CONTACT_HREF = '#contact';
 const INLINE_LINKS = NAV_LINKS.filter((l) => l.href !== CONTACT_HREF);
 
+function resolveTarget(href: string): HTMLElement | null {
+  if (href === '#home') {
+    return (
+      document.getElementById('home') ??
+      document.getElementById('index') ??
+      document.querySelector('main > section')
+    );
+  }
+  return document.getElementById(href.slice(1));
+}
+
 export default function Navbar() {
   const [open, setOpen] = useState<boolean>(false);
   const [active, setActive] = useState<string>(NAV_LINKS[0].href);
   const [scrolled, setScrolled] = useState<boolean>(false);
 
-  // Give the header a frosted backdrop (and shrink it) once the page scrolls
+  // Frosted backdrop on scroll + reliable scroll-spy across all sections
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    let ticking = false;
 
-  // Highlight the link for whichever section is currently in view
-  useEffect(() => {
-    const sections = NAV_LINKS.map((l) => document.getElementById(l.href.slice(1))).filter(
-      (el): el is HTMLElement => el !== null,
-    );
-    if (sections.length === 0) return;
+    const updateOnScroll = () => {
+      ticking = false;
+      const scrollY = window.scrollY;
+      setScrolled(scrollY > 24);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(`#${entry.target.id}`);
-        });
-      },
-      { rootMargin: '-40% 0px -55% 0px' },
-    );
+      const targets = NAV_LINKS.map((link) => ({
+        href: link.href,
+        el: resolveTarget(link.href),
+      })).filter((item): item is { href: string; el: HTMLElement } => item.el !== null);
 
-    sections.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      if (targets.length === 0) return;
+
+      if (scrollY < 100) {
+        setActive(NAV_LINKS[0].href);
+        return;
+      }
+
+      const atBottom =
+        window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+      if (atBottom) {
+        setActive(targets[targets.length - 1].href);
+        return;
+      }
+
+      const triggerY = window.innerHeight * 0.35;
+      let current = NAV_LINKS[0].href;
+
+      for (const { href, el } of targets) {
+        if (el.getBoundingClientRect().top <= triggerY) {
+          current = href;
+        }
+      }
+
+      setActive(current);
+    };
+
+    const onScrollOrResize = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateOnScroll);
+      }
+    };
+
+    updateOnScroll();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
   }, []);
 
   // Close the mobile menu with Escape
@@ -69,6 +108,28 @@ export default function Navbar() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
+
+  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = reduce ? 'auto' : 'smooth';
+
+    if (href === '#home') {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior });
+      setActive('#home');
+      setOpen(false);
+      return;
+    }
+
+    const target = resolveTarget(href);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior, block: 'start' });
+    }
+
+    setActive(href);
+    setOpen(false);
+  };
 
   return (
     <>
@@ -83,11 +144,8 @@ export default function Navbar() {
         <div className="w-full flex items-center justify-between gap-6">
           {/* Brand logo and wordmark on the left, aligned with the Hero column */}
           <a
-            href="#index"
-            onClick={() => {
-              setActive('#index');
-              setOpen(false);
-            }}
+            href="#home"
+            onClick={(e) => handleLinkClick(e, '#home')}
             className="pointer-events-auto lg:ml-[2vw] xl:ml-[4vw] inline-flex items-center gap-4 sm:gap-6 font-brand uppercase text-navy"
           >
             {/* negative margin cancels the PNG's transparent padding so the mark lines up with the Hero text */}
@@ -131,7 +189,7 @@ export default function Navbar() {
                   <li key={label}>
                     <a
                       href={href}
-                      onClick={() => setActive(href)}
+                      onClick={(e) => handleLinkClick(e, href)}
                       aria-current={isActive ? 'true' : undefined}
                       className={`relative py-1.5 text-[17px] font-medium transition-colors duration-200 ${
                         isActive ? 'text-terracotta-dark' : 'text-slate hover:text-navy'
@@ -152,7 +210,7 @@ export default function Navbar() {
 
             <a
               href={CONTACT_HREF}
-              onClick={() => setActive(CONTACT_HREF)}
+              onClick={(e) => handleLinkClick(e, CONTACT_HREF)}
               aria-current={active === CONTACT_HREF ? 'true' : undefined}
               className="group inline-flex h-14 items-center gap-1.5 rounded-full bg-terracotta hover:bg-terracotta-dark px-7 text-[17px] font-semibold text-white shadow-[0_14px_28px_-10px_color-mix(in_srgb,var(--color-terracotta)_55%,transparent)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
             >
@@ -193,10 +251,7 @@ export default function Navbar() {
               <li key={label}>
                 <a
                   href={href}
-                  onClick={() => {
-                    setActive(href);
-                    setOpen(false);
-                  }}
+                  onClick={(e) => handleLinkClick(e, href)}
                   aria-current={isActive ? 'true' : undefined}
                   className={`flex h-14 items-center gap-4 rounded-2xl px-4 text-[1.0625rem] font-medium transition-colors duration-200 ${
                     isActive

@@ -1,5 +1,6 @@
 import Navbar from './components/Navbar';
 import Hero from './components/Hero/Hero';
+import About from './components/About';
 
 export default function App() {
   const handleBookDemo = () => {
@@ -12,8 +13,9 @@ export default function App() {
   return (
     <div className="relative min-h-screen w-full">
       <Navbar />
-      <main>
+      <main id="index">
         <Hero onBookDemo={handleBookDemo} />
+        <About />
       </main>
     </div>
   );

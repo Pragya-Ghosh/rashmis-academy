@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Calendar, Check, X } from 'lucide-react';
 import heroIllustration from '../../assets/rashmi-hero.png';
 import { WHATSAPP_DISPLAY, WHATSAPP_LINK, WhatsAppIcon } from './WhatsAppContact';
@@ -47,6 +47,8 @@ const CONTACT_SHADOWS: { x: number; y: number; w: number; h: number }[] = [
 - stage. It is a layout crop only (nothing is clipped), so the glow and
 - shadows fade out naturally past its edges. Tighter w = bigger figure. */
 const MOBILE_CROP = { x: 30.5, y: 10, w: 49, h: 95 };
+
+const CHAT_MESSAGE = "Hi, I'd like to book a free demo class.";
 
 const coralTint = (pct: number) =>
   `color-mix(in srgb, var(--color-coral) ${pct}%, transparent)`;
@@ -135,7 +137,7 @@ function MobileArt() {
   const { x, y, w, h } = MOBILE_CROP;
   return (
     <div
-      className="relative w-[calc(100%+2rem)] max-w-[34rem] md:max-w-[38rem]"
+      className="relative w-full max-w-[27rem] sm:max-w-[33rem] md:max-w-[37rem]"
       style={{ aspectRatio: `${w * 16} / ${h * 9}` }}
     >
       <HeroArt
@@ -156,20 +158,37 @@ interface HeroProps {
 
 export default function Hero({ onBookDemo }: HeroProps) {
   const [showWhatsApp, setShowWhatsApp] = useState<boolean>(false);
+  const [fabVisible, setFabVisible] = useState<boolean>(false);
+  const mobileCtaRef = useRef<HTMLDivElement>(null);
 
-  const handleDemoClick = () => {
+  const chatHref = `${WHATSAPP_LINK}?text=${encodeURIComponent(CHAT_MESSAGE)}`;
+
+  // Show the floating DemoFab on mobile only after the hero CTA scrolls out of view
+  useEffect(() => {
+    const el = mobileCtaRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setFabVisible(!entry.isIntersecting),
+      { threshold: 0.1 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const handleDesktopDemoClick = () => {
     setShowWhatsApp(true);
     onBookDemo?.();
   };
 
-  // Desktop & tablet landscape: on smaller viewports DemoFab replaces this button
   const DemoButton = () => (
     <div className="flex flex-col items-center lg:items-start gap-2.5 xl:gap-3">
       <div className="min-h-14 flex items-center">
         {!showWhatsApp ? (
           <button
             type="button"
-            onClick={handleDemoClick}
+            onClick={handleDesktopDemoClick}
             className="inline-flex h-14 items-center gap-2.5 px-7 rounded-xl bg-terracotta hover:bg-terracotta-dark hover:-translate-y-0.5 active:translate-y-0 text-white font-semibold text-base sm:text-lg shadow-[0_14px_28px_-10px_color-mix(in_srgb,var(--color-terracotta)_55%,transparent)] transition-all duration-200 cursor-pointer"
           >
             <Calendar size={20} />
@@ -178,7 +197,7 @@ export default function Hero({ onBookDemo }: HeroProps) {
         ) : (
           <div className="flex items-center gap-3">
             <a
-              href={WHATSAPP_LINK}
+              href={chatHref}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-14 items-center gap-3 pl-3 pr-7 rounded-xl bg-navy hover:bg-navy-light text-cream font-semibold text-base sm:text-lg tracking-wide shadow-[0_14px_28px_-10px_color-mix(in_srgb,var(--color-navy)_45%,transparent)] transition-all duration-200"
@@ -225,7 +244,7 @@ export default function Hero({ onBookDemo }: HeroProps) {
 
         {/* ================= MOBILE & TABLET PORTRAIT ================= */}
         <div className="lg:hidden">
-          <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 sm:gap-8 md:gap-10 px-6 pt-24 pb-14 sm:px-12 sm:pt-28 sm:pb-16 md:pt-32 md:pb-20">
+          <div className="relative flex flex-col items-center gap-7 sm:gap-9 md:gap-10 px-6 pt-24 pb-10 sm:px-12 sm:pt-28 sm:pb-14 md:pt-32 md:pb-16">
             <div className="relative z-10 mx-auto max-w-[34rem] md:max-w-[38rem] text-center">
               <p className="text-[0.95rem] md:text-base font-semibold tracking-wide text-terracotta-dark">
                 ICSE &amp; CBSE · Classes 5–12
@@ -238,6 +257,52 @@ export default function Hero({ onBookDemo }: HeroProps) {
               <p className="mt-4 text-[1.0625rem] sm:text-lg leading-[1.7] text-steel text-pretty">
                 Inspiring lifelong learning through clear explanations, patient doubt-clearing, and structured weekly practice.
               </p>
+
+              {/* Sleek pill CTA tailored for mobile & tablet portrait */}
+              <div ref={mobileCtaRef} className="mt-6 sm:mt-7 flex flex-col items-center gap-2">
+                {!showWhatsApp ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowWhatsApp(true)}
+                    className="inline-flex h-12 sm:h-[3.25rem] items-center justify-center gap-2 rounded-full bg-terracotta hover:bg-terracotta-dark active:scale-[0.98] px-6 sm:px-7 text-[0.95rem] sm:text-base font-semibold text-white shadow-[0_12px_24px_-10px_color-mix(in_srgb,var(--color-terracotta)_60%,transparent)] transition-all duration-200 cursor-pointer"
+                  >
+                    <Calendar size={17} strokeWidth={2.1} aria-hidden="true" />
+                    <span>Book a free demo class</span>
+                  </button>
+                ) : (
+                  <div className="inline-flex h-12 sm:h-[3.25rem] items-center gap-1.5 rounded-full bg-navy p-1.5 pr-2 text-cream shadow-[0_14px_28px_-10px_rgba(30,43,69,0.5)]">
+                    <a
+                      href={chatHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2.5 pl-0.5 pr-2 text-[0.95rem] sm:text-base font-semibold tracking-wide"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-whatsapp text-white">
+                        <WhatsAppIcon size={18} />
+                      </span>
+                      <span>{WHATSAPP_DISPLAY}</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowWhatsApp(false)}
+                      aria-label="Back to demo button"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-cream/80 hover:bg-white/20 transition-colors cursor-pointer"
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
+                )}
+
+                <p className="inline-flex items-center gap-1.5 text-xs sm:text-[0.8125rem] font-medium text-steel/80">
+                  <Check size={13} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-terracotta" />
+                  <span>
+                    {showWhatsApp
+                      ? 'Tap the number to message on WhatsApp'
+                      : '1-on-1 session · No commitment'}
+                  </span>
+                </p>
+              </div>
             </div>
 
             <div className="flex w-full flex-col items-center">
@@ -280,8 +345,14 @@ export default function Hero({ onBookDemo }: HeroProps) {
 
       </section>
 
-      {/* Phones & tablet portrait: sticky circle that flips into the WhatsApp number */}
-      <DemoFab onOpen={onBookDemo} className="lg:hidden" />
+      {/* Phones & tablet portrait: appears once the user scrolls past the hero CTA */}
+      <DemoFab
+        className={`lg:hidden transition-all duration-300 ${
+          fabVisible
+            ? 'translate-y-0 opacity-100 pointer-events-auto'
+            : 'translate-y-3 opacity-0 pointer-events-none'
+        }`}
+      />
     </>
   );
 }

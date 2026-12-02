@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { Calendar, Check, ChevronDown, X } from 'lucide-react';
+import { Calendar, Check, X } from 'lucide-react';
 import heroIllustration from '../../assets/rashmi-hero.png';
 import { WHATSAPP_DISPLAY, WHATSAPP_LINK, WhatsAppIcon } from './WhatsAppContact';
 import TestimonialCard from './TestimonialCard';
@@ -130,12 +130,12 @@ function HeroArt({ className = '', style }: HeroArtProps) {
   );
 }
 
-/** The stage, framed for phones: figure fills ~85% of the screen width. */
+/** The stage, framed for phones & tablet portrait. */
 function MobileArt() {
   const { x, y, w, h } = MOBILE_CROP;
   return (
     <div
-      className="relative w-[calc(100%+2rem)] max-w-[34rem]"
+      className="relative w-[calc(100%+2rem)] max-w-[34rem] md:max-w-[38rem]"
       style={{ aspectRatio: `${w * 16} / ${h * 9}` }}
     >
       <HeroArt
@@ -162,20 +162,9 @@ export default function Hero({ onBookDemo }: HeroProps) {
     onBookDemo?.();
   };
 
-  const scrollToNext = () => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const behavior = reduce ? 'auto' : 'smooth';
-    const next = document.getElementById('about');
-    if (next) {
-      next.scrollIntoView({ behavior, block: 'start' });
-    } else {
-      window.scrollBy({ top: window.innerHeight, behavior });
-    }
-  };
-
-  // Desktop only: on phones the sticky circle (DemoFab) replaces this button
+  // Desktop & tablet landscape: on smaller viewports DemoFab replaces this button
   const DemoButton = () => (
-    <div className="flex flex-col items-center lg:items-start gap-3">
+    <div className="flex flex-col items-center lg:items-start gap-2.5 xl:gap-3">
       <div className="min-h-14 flex items-center">
         {!showWhatsApp ? (
           <button
@@ -234,15 +223,15 @@ export default function Hero({ onBookDemo }: HeroProps) {
           <div className="hidden lg:block absolute right-[-8rem] bottom-[-8rem] h-[36rem] w-[36rem] rounded-full bg-periwinkle/45 blur-[135px]" />
         </div>
 
-        {/* ================= MOBILE LAYOUT ================= */}
+        {/* ================= MOBILE & TABLET PORTRAIT ================= */}
         <div className="lg:hidden">
-          <div className="relative flex min-h-svh flex-col justify-between px-6 pb-20 pt-36 sm:px-12 sm:pt-40">
-            <div className="relative z-10 mx-auto max-w-[34rem] text-center">
-              <p className="text-[0.95rem] font-semibold tracking-wide text-terracotta-dark">
+          <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 sm:gap-8 md:gap-10 px-6 pb-20 pt-36 sm:px-12 sm:pt-40">
+            <div className="relative z-10 mx-auto max-w-[34rem] md:max-w-[38rem] text-center">
+              <p className="text-[0.95rem] md:text-base font-semibold tracking-wide text-terracotta-dark">
                 ICSE &amp; CBSE · Classes 5–12
               </p>
 
-              <h1 className="mt-2.5 font-display text-[2rem] sm:text-4xl font-semibold leading-[1.15] tracking-[-0.02em] text-navy text-balance">
+              <h1 className="mt-2.5 font-display text-[2rem] sm:text-4xl md:text-[2.65rem] font-semibold leading-[1.15] tracking-[-0.02em] text-navy text-balance">
                 English Tuition Built for Clarity &amp; Confidence
               </h1>
 
@@ -251,51 +240,37 @@ export default function Hero({ onBookDemo }: HeroProps) {
               </p>
             </div>
 
-            <div className="mt-4 flex flex-col items-center">
+            <div className="flex w-full flex-col items-center">
               <MobileArt />
             </div>
-
-            <button
-              type="button"
-              onClick={scrollToNext}
-              aria-label="Scroll down to learn more"
-              className="absolute bottom-6 left-1/2 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-0.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-steel/70"
-            >
-              Scroll
-              <ChevronDown
-                size={20}
-                aria-hidden="true"
-                className="animate-bounce motion-reduce:animate-none"
-              />
-            </button>
           </div>
         </div>
 
-        {/* ================= DESKTOP LAYOUT ================= */}
-        <div className="hidden lg:flex relative min-h-dvh items-center px-6 sm:px-12 lg:pl-24 lg:pr-12 pt-32 pb-12 xl:pt-36">
+        {/* ================= TABLET LANDSCAPE & DESKTOP ================= */}
+        <div className="hidden lg:flex relative min-h-dvh items-center px-6 sm:px-12 lg:pl-16 xl:pl-24 lg:pr-12 pt-28 pb-10 xl:pt-32 2xl:pt-36 2xl:pb-12">
 
-          <HeroArt className="absolute top-[48%] -translate-y-1/2 lg:right-[-7vw] xl:right-[-10vw] 2xl:right-[-8vw] lg:h-[43vw] xl:h-[76dvh] 2xl:h-[80dvh]" />
+          <HeroArt className="absolute top-[50%] -translate-y-1/2 lg:right-[-11vw] xl:right-[-11vw] 2xl:right-[-8vw] lg:h-[44vw] xl:h-[min(72dvh,42rem)] 2xl:h-[80dvh]" />
 
-          <div className="w-full grid grid-cols-12 items-center gap-10">
-            <div className="col-span-7 ml-[2vw] xl:ml-[4vw] mt-6 text-left z-10 flex flex-col items-start">
+          <div className="w-full grid grid-cols-12 items-center gap-8 xl:gap-10">
+            <div className="col-span-7 ml-0 xl:ml-[2vw] 2xl:ml-[4vw] mt-2 text-left z-10 flex flex-col items-start">
 
-              <p className="text-lg xl:text-xl font-semibold tracking-wide text-terracotta">
+              <p className="text-base xl:text-lg 2xl:text-xl font-semibold tracking-wide text-terracotta">
                 ICSE &amp; CBSE · Classes 5–12
               </p>
 
-              <h1 className="mt-3 font-display text-4xl xl:text-5xl 2xl:text-[3.35rem] font-semibold leading-[1.13] tracking-[-0.02em] text-navy max-w-[36rem] text-balance">
+              <h1 className="mt-2.5 xl:mt-3 font-display text-4xl xl:text-[2.85rem] 2xl:text-[3.35rem] font-semibold leading-[1.13] tracking-[-0.02em] text-navy max-w-[33rem] xl:max-w-[35rem] 2xl:max-w-[36rem] text-balance">
                 English Tuition Built for Clarity &amp; Confidence
               </h1>
 
-              <p className="mt-5 text-lg xl:text-xl leading-[1.68] text-steel max-w-[34rem] text-pretty">
+              <p className="mt-4 xl:mt-5 text-base xl:text-lg 2xl:text-xl leading-[1.68] text-steel max-w-[32rem] xl:max-w-[34rem] text-pretty">
                 Inspiring lifelong learning through clear explanations, patient doubt-clearing, and structured weekly practice.
               </p>
 
-              <div className="mt-8">
+              <div className="mt-6 xl:mt-8">
                 <DemoButton />
               </div>
 
-              <div className="w-full max-w-[34rem] mt-14">
+              <div className="w-full max-w-[32rem] xl:max-w-[34rem] mt-8 xl:mt-10 2xl:mt-14">
                 <TestimonialCard />
               </div>
 
@@ -305,7 +280,7 @@ export default function Hero({ onBookDemo }: HeroProps) {
 
       </section>
 
-      {/* Phones only: sticky circle that flips into the WhatsApp number */}
+      {/* Phones & tablet portrait: sticky circle that flips into the WhatsApp number */}
       <DemoFab onOpen={onBookDemo} className="lg:hidden" />
     </>
   );

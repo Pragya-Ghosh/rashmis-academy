@@ -71,118 +71,121 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-30 px-6 sm:px-12 lg:px-24 flex flex-col transition-all duration-300 ${
-        scrolled
-          ? 'pointer-events-auto pt-3 pb-3 bg-white/70 backdrop-blur-xl shadow-[0_10px_30px_-20px_rgba(30,43,69,0.4)]'
-          : 'pointer-events-none pt-8 sm:pt-10 lg:pt-12'
-      }`}
-    >
-      {/* Aligns both sides to the vertical midpoint of the tallest item (the logo mark) */}
-      <div className="w-full flex items-center justify-between gap-6">
-        {/* Brand logo and wordmark on the left, aligned with the Hero column */}
-        <a
-          href="#index"
-          onClick={() => {
-            setActive('#index');
-            setOpen(false);
-          }}
-          className="pointer-events-auto lg:ml-[2vw] xl:ml-[4vw] inline-flex items-center gap-4 sm:gap-6 font-brand uppercase text-navy"
-        >
-          {/* negative margin cancels the PNG's transparent padding so the mark lines up with the Hero text */}
-          <img
-            src={logo}
-            alt=""
-            aria-hidden="true"
-            className={`object-contain mix-blend-multiply shrink-0 transition-all duration-300 ${
-              scrolled
-                ? '-ml-1.5 h-12 w-12 sm:h-14 sm:w-14'
-                : '-ml-2 h-20 w-20 sm:-ml-2.5 sm:h-24 sm:w-24 xl:-ml-3 xl:h-28 xl:w-28'
-            }`}
-          />
-          <span className="flex flex-col leading-[1.1]">
-            <span
-              className={`font-bold tracking-[0.12em] transition-all duration-300 ${
-                scrolled ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl xl:text-[2.15rem]'
-              }`}
-            >
-              Rashmi&apos;s
-            </span>
-            <span
-              className={`font-semibold tracking-[0.34em] text-navy/80 transition-all duration-300 ${
-                scrolled ? 'text-[0.7rem] sm:text-xs' : 'text-sm sm:text-base xl:text-[1.2rem]'
-              }`}
-            >
-              Academy
-            </span>
-          </span>
-        </a>
-
-        {/* Desktop: vertically centered with the brand block on the right */}
-        <nav
-          aria-label="Main"
-          className="pointer-events-auto hidden md:flex items-center self-center gap-7 lg:gap-9 lg:mr-[2vw] xl:mr-[4vw]"
-        >
-          <ul className="flex items-center gap-7 lg:gap-9">
-            {INLINE_LINKS.map(({ label, href }) => {
-              const isActive = active === href;
-              return (
-                <li key={label}>
-                  <a
-                    href={href}
-                    onClick={() => setActive(href)}
-                    aria-current={isActive ? 'true' : undefined}
-                    className={`relative py-1.5 text-[16px] lg:text-[17px] font-medium transition-colors duration-200 ${
-                      isActive ? 'text-terracotta-dark' : 'text-slate hover:text-navy'
-                    }`}
-                  >
-                    {label}
-                    <span
-                      aria-hidden="true"
-                      className={`block h-0.5 rounded-full bg-terracotta transition-all duration-200 ${
-                        isActive ? 'w-full opacity-100' : 'w-0 opacity-0'
-                      }`}
-                    />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-30 px-6 sm:px-12 lg:px-24 flex flex-col transition-all duration-300 ${
+          scrolled
+            ? 'pointer-events-auto pt-3 pb-3 bg-white/70 backdrop-blur-xl shadow-[0_10px_30px_-20px_rgba(30,43,69,0.4)]'
+            : 'pointer-events-none pt-5 sm:pt-10 lg:pt-12'
+        }`}
+      >
+        {/* Aligns both sides to the vertical midpoint of the tallest item (the logo mark) */}
+        <div className="w-full flex items-center justify-between gap-6">
+          {/* Brand logo and wordmark on the left, aligned with the Hero column */}
           <a
-            href={CONTACT_HREF}
-            onClick={() => setActive(CONTACT_HREF)}
-            aria-current={active === CONTACT_HREF ? 'true' : undefined}
-            className="group inline-flex h-14 items-center gap-1.5 rounded-full bg-terracotta hover:bg-terracotta-dark px-7 text-[16px] lg:text-[17px] font-semibold text-white shadow-[0_14px_28px_-10px_color-mix(in_srgb,var(--color-terracotta)_55%,transparent)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+            href="#index"
+            onClick={() => {
+              setActive('#index');
+              setOpen(false);
+            }}
+            className="pointer-events-auto lg:ml-[2vw] xl:ml-[4vw] inline-flex items-center gap-4 sm:gap-6 font-brand uppercase text-navy"
           >
-            Contact us
-            <ArrowUpRight
-              size={18}
-              strokeWidth={2.25}
+            {/* negative margin cancels the PNG's transparent padding so the mark lines up with the Hero text */}
+            <img
+              src={logo}
+              alt=""
               aria-hidden="true"
-              className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className={`object-contain mix-blend-multiply shrink-0 transition-all duration-300 ${
+                scrolled
+                  ? '-ml-1.5 h-12 w-12 sm:h-14 sm:w-14'
+                  : '-ml-2 h-20 w-20 sm:-ml-2.5 sm:h-24 sm:w-24 xl:-ml-3 xl:h-28 xl:w-28'
+              }`}
             />
+            <span className="flex flex-col leading-[1.1]">
+              <span
+                className={`font-bold tracking-[0.12em] transition-all duration-300 ${
+                  scrolled ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl xl:text-[2.15rem]'
+                }`}
+              >
+                Rashmi&apos;s
+              </span>
+              <span
+                className={`font-semibold tracking-[0.34em] text-navy/80 transition-all duration-300 ${
+                  scrolled ? 'text-[0.7rem] sm:text-xs' : 'text-sm sm:text-base xl:text-[1.2rem]'
+                }`}
+              >
+                Academy
+              </span>
+            </span>
           </a>
-        </nav>
 
-        {/* Mobile: round toggle centered on the right */}
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-label="Toggle menu"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          className="pointer-events-auto md:hidden self-center flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-navy/10 bg-white/75 backdrop-blur-xl text-navy cursor-pointer"
-        >
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </div>
+          {/* Desktop (lg and up): inline links + CTA, vertically centered with the brand block */}
+          <nav
+            aria-label="Main"
+            className="pointer-events-auto hidden lg:flex items-center self-center gap-9 lg:mr-[2vw] xl:mr-[4vw]"
+          >
+            <ul className="flex items-center gap-9">
+              {INLINE_LINKS.map(({ label, href }) => {
+                const isActive = active === href;
+                return (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      onClick={() => setActive(href)}
+                      aria-current={isActive ? 'true' : undefined}
+                      className={`relative py-1.5 text-[17px] font-medium transition-colors duration-200 ${
+                        isActive ? 'text-terracotta-dark' : 'text-slate hover:text-navy'
+                      }`}
+                    >
+                      {label}
+                      <span
+                        aria-hidden="true"
+                        className={`block h-0.5 rounded-full bg-terracotta transition-all duration-200 ${
+                          isActive ? 'w-full opacity-100' : 'w-0 opacity-0'
+                        }`}
+                      />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
 
-      {/* Mobile dropdown card */}
-      {open && (
+            <a
+              href={CONTACT_HREF}
+              onClick={() => setActive(CONTACT_HREF)}
+              aria-current={active === CONTACT_HREF ? 'true' : undefined}
+              className="group inline-flex h-14 items-center gap-1.5 rounded-full bg-terracotta hover:bg-terracotta-dark px-7 text-[17px] font-semibold text-white shadow-[0_14px_28px_-10px_color-mix(in_srgb,var(--color-terracotta)_55%,transparent)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+            >
+              Contact us
+              <ArrowUpRight
+                size={18}
+                strokeWidth={2.25}
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </a>
+          </nav>
+
+          {/* Phones and tablets: hamburger on the right */}
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-label="Toggle menu"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="pointer-events-auto lg:hidden self-center flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/70 backdrop-blur-xl text-navy shadow-[0_8px_20px_-10px_rgba(30,43,69,0.35)] cursor-pointer transition-transform active:scale-95"
+          >
+            {open ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+
+        {/* Mobile menu panel: hangs under the bar, big tap targets */}
         <ul
           id="mobile-menu"
-          className="pointer-events-auto md:hidden self-end mt-3 w-56 rounded-2xl border border-navy/10 bg-white/90 backdrop-blur-xl p-2 flex flex-col gap-1 text-[17px] font-medium"
+          aria-hidden={!open}
+          className={`pointer-events-auto lg:hidden absolute inset-x-6 sm:inset-x-12 top-full mt-2 rounded-3xl border border-white/70 bg-white/90 backdrop-blur-xl p-2 shadow-[0_24px_60px_-24px_rgba(30,43,69,0.45)] transition-[opacity,transform,visibility] duration-200 ${
+            open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0'
+          }`}
         >
           {NAV_LINKS.map(({ label, href, icon: Icon }) => {
             const isActive = active === href;
@@ -195,20 +198,20 @@ export default function Navbar() {
                     setOpen(false);
                   }}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition-colors duration-200 ${
+                  className={`flex h-14 items-center gap-4 rounded-2xl px-4 text-[1.0625rem] font-medium transition-colors duration-200 ${
                     isActive
-                      ? 'bg-terracotta/12 text-terracotta'
-                      : 'text-slate hover:bg-navy/5 hover:text-navy'
+                      ? 'bg-terracotta/10 text-terracotta-dark'
+                      : 'text-slate hover:bg-navy/5 hover:text-navy active:bg-navy/5'
                   }`}
                 >
                   <span
-                    className={`flex h-7 w-7 items-center justify-center rounded-full ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-full ${
                       isActive
-                        ? 'bg-terracotta/15 text-terracotta'
+                        ? 'bg-terracotta/15 text-terracotta-dark'
                         : 'bg-navy/[0.07] text-navy/70'
                     }`}
                   >
-                    <Icon size={15} strokeWidth={2} />
+                    <Icon size={18} strokeWidth={2} />
                   </span>
                   <span>{label}</span>
                 </a>
@@ -216,7 +219,18 @@ export default function Navbar() {
             );
           })}
         </ul>
+      </header>
+
+      {/* Tap outside to close. A sibling (not a child) because a frosted header would trap `fixed` inside itself. */}
+      {open && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          tabIndex={-1}
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-20 lg:hidden cursor-default bg-navy/15 backdrop-blur-[3px]"
+        />
       )}
-    </header>
+    </>
   );
 }

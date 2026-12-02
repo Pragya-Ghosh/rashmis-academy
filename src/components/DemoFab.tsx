@@ -4,7 +4,7 @@ import { Calendar, X } from 'lucide-react';
 import { WHATSAPP_DISPLAY, WHATSAPP_LINK, WhatsAppIcon } from './Hero/WhatsAppContact';
 
 // Pre-filled so the chat opens ready to send
-const CHAT_MESSAGE = "Hi Rashmi, I'd like to book a free demo class.";
+const CHAT_MESSAGE = "Hi, I'd like to book a free demo class.";
 
 interface DemoFabProps {
   onOpen?: () => void;

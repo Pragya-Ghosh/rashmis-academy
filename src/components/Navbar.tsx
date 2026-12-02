@@ -134,21 +134,19 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-30 px-6 sm:px-12 lg:px-24 flex flex-col transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-30 px-6 sm:px-12 lg:px-16 xl:px-24 flex flex-col transition-all duration-300 ${
           scrolled
-            ? 'pointer-events-auto pt-2.5 pb-2.5 lg:pt-3 lg:pb-3 bg-white/70 backdrop-blur-xl shadow-[0_10px_30px_-20px_rgba(30,43,69,0.4)]'
-            : 'pointer-events-none pt-3.5 sm:pt-5 lg:pt-12'
+            ? 'pointer-events-auto py-2.5 lg:py-3 bg-white/75 backdrop-blur-xl shadow-[0_10px_30px_-20px_rgba(30,43,69,0.35)]'
+            : 'pointer-events-none pt-3.5 sm:pt-5 lg:pt-8 xl:pt-10'
         }`}
       >
-        {/* Aligns both sides to the vertical midpoint of the tallest item (the logo mark) */}
-        <div className="w-full flex items-center justify-between gap-4 lg:gap-6">
-          {/* Brand logo and wordmark on the left, aligned with the Hero column */}
+        <div className="w-full flex items-center justify-between gap-4 lg:gap-8">
+          {/* Brand logo and wordmark aligned with page sections */}
           <a
             href="#home"
             onClick={(e) => handleLinkClick(e, '#home')}
             className="pointer-events-auto lg:ml-[2vw] xl:ml-[4vw] inline-flex items-center gap-2 sm:gap-3 lg:gap-6 font-brand uppercase text-navy"
           >
-            {/* negative margin cancels the PNG's transparent padding so the mark lines up with the Hero text */}
             <img
               src={logo}
               alt=""
@@ -181,12 +179,12 @@ export default function Navbar() {
             </span>
           </a>
 
-          {/* Desktop (lg and up): inline links + CTA, vertically centered with the brand block */}
+          {/* Desktop navigation */}
           <nav
             aria-label="Main"
-            className="pointer-events-auto hidden lg:flex items-center self-center gap-9 lg:mr-[2vw] xl:mr-[4vw]"
+            className="pointer-events-auto hidden lg:flex items-center self-center gap-7 xl:gap-9 lg:mr-[2vw] xl:mr-[4vw]"
           >
-            <ul className="flex items-center gap-9">
+            <ul className="flex items-center gap-7 xl:gap-9">
               {INLINE_LINKS.map(({ label, href }) => {
                 const isActive = active === href;
                 return (
@@ -195,14 +193,14 @@ export default function Navbar() {
                       href={href}
                       onClick={(e) => handleLinkClick(e, href)}
                       aria-current={isActive ? 'true' : undefined}
-                      className={`relative py-1.5 text-[17px] font-medium transition-colors duration-200 ${
+                      className={`relative py-1.5 text-base xl:text-[17px] font-medium transition-colors duration-200 ${
                         isActive ? 'text-terracotta-dark' : 'text-slate hover:text-navy'
                       }`}
                     >
                       {label}
                       <span
                         aria-hidden="true"
-                        className={`block h-0.5 rounded-full bg-terracotta transition-all duration-200 ${
+                        className={`mt-0.5 block h-0.5 rounded-full bg-terracotta transition-all duration-200 ${
                           isActive ? 'w-full opacity-100' : 'w-0 opacity-0'
                         }`}
                       />
@@ -216,7 +214,9 @@ export default function Navbar() {
               href={CONTACT_HREF}
               onClick={(e) => handleLinkClick(e, CONTACT_HREF)}
               aria-current={active === CONTACT_HREF ? 'true' : undefined}
-              className="group inline-flex h-14 items-center gap-1.5 rounded-full bg-terracotta hover:bg-terracotta-dark px-7 text-[17px] font-semibold text-white shadow-[0_14px_28px_-10px_color-mix(in_srgb,var(--color-terracotta)_55%,transparent)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+              className={`group inline-flex items-center gap-1.5 rounded-full bg-terracotta hover:bg-terracotta-dark px-6 xl:px-7 text-base xl:text-[17px] font-semibold text-white shadow-[0_12px_24px_-10px_color-mix(in_srgb,var(--color-terracotta)_55%,transparent)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 ${
+                scrolled ? 'h-11 xl:h-12' : 'h-12 xl:h-14'
+              }`}
             >
               Contact us
               <ArrowUpRight
@@ -241,7 +241,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* Mobile menu panel: hangs under the bar, big tap targets */}
+        {/* Mobile menu panel */}
         <ul
           id="mobile-menu"
           aria-hidden={!open}
@@ -280,7 +280,6 @@ export default function Navbar() {
         </ul>
       </header>
 
-      {/* Tap outside to close. A sibling (not a child) because a frosted header would trap `fixed` inside itself. */}
       {open && (
         <button
           type="button"

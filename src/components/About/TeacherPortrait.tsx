@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { UserRound } from 'lucide-react';
-import rashmiPhoto from '../../assets/rashmi-hero.png';
+import rashmiPhoto from '../../assets/rashmi-about.jpeg';
 
 interface TeacherPortraitProps {
   src?: string;
@@ -26,7 +26,7 @@ export default function TeacherPortrait({
       />
 
       <figure className="relative flex flex-col rounded-[1.5rem] lg:rounded-[1.75rem] border border-white/80 bg-white/65 p-2.5 sm:p-3.5 lg:p-4 backdrop-blur-xl shadow-[0_24px_48px_-20px_rgba(30,43,69,0.22)] lg:absolute lg:inset-0">
-        <div className="relative aspect-[4/3.5] sm:aspect-[16/11] md:aspect-[16/10] w-full overflow-hidden rounded-[1.1rem] lg:rounded-[1.25rem] bg-gradient-to-br from-sky-mist via-ice to-cream lg:aspect-auto lg:min-h-0 lg:flex-1">
+        <div className="relative aspect-[4/3.5] w-full overflow-hidden rounded-[1.1rem] lg:rounded-[1.25rem] bg-gradient-to-br from-sky-mist via-ice to-cream lg:aspect-auto lg:min-h-0 lg:flex-1">
           {!imgError ? (
             <img
               src={src}

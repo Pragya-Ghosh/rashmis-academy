@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { Calendar, Check, X } from 'lucide-react';
 import heroIllustration from '../../assets/rashmi-hero.png';
 import { WHATSAPP_DISPLAY, WHATSAPP_LINK, WhatsAppIcon } from './WhatsAppContact';
@@ -6,55 +6,47 @@ import TestimonialCard from './TestimonialCard';
 import DemoFab from '../DemoFab';
 
 /* ------------------------------------------------------------------ *
-- LIGHTING MODEL
--  - One big, soft, warm light sits BEHIND her whole figure, centred at
--    chest/laptop height (not her head), and wide enough to wrap the
--    desk too. That's the coral glow.
--  - The room's fill light is cool lavender, so shadows are tinted
--    indigo, never grey or warm.
--  - The light is behind and above, so shadows fall toward the viewer:
--    one wide soft pool under (and slightly in front of) the furniture,
--    plus a soft contact pool touching every foot.
--  - Contact pools are squashed circles (the floor seen from a slight
--    angle). They are NOT tilted; only the big pools follow the desk's
--    axis, which rises to the right (-8deg).
+- HERO ART: red pen on paper
  *
-- Every number is a % of the 16:9 "stage" the picture sits in, so glow
-- and shadows stay glued to the picture at every screen size. If
-- something is a few px off, nudge the matching number here.
+- Everything around her is drawn flat on one 16:9 "stage" (a 1600 x 900
+- SVG), so the floor shadows and handwritten notes stay glued to the
+- picture at every screen size. The picture itself is the 3D character
+- and is never touched.
+ *
+- Nudge a number here if something is a few px off. All movement
+- (entrance, idle, scroll parallax) lives in index.css under
+- "HERO ART MOTION".
 - ------------------------------------------------------------------ */
-const GLOW = { x: 49, y: 48, size: 52 };
 
-// big pools under the whole desk + chair
-const UMBRA = { x: 54.4, y: 92.0, w: 45.6, h: 17.4, tilt: -8 };
-const PENUMBRA = { x: 55.1, y: 93.1, w: 65, h: 26.6, tilt: -8 };
+// broad floor pools under the whole desk + chair (1600 x 900 stage units)
+const UMBRA = { cx: 870, cy: 828, rx: 365, ry: 78, tilt: -8 };
+const PENUMBRA = { cx: 882, cy: 838, rx: 520, ry: 120, tilt: -8 };
 
-const DRIFT = 0.03; // tiny fan away from the light; keeps pools touching feet
-
-// x/y = where the foot meets the floor; w/h = size of its contact pool
-const CONTACT_SHADOWS: { x: number; y: number; w: number; h: number }[] = [
-  { x: 35.4, y: 91.3, w: 5.4, h: 2.8 }, // desk, left leg
-  { x: 44.8, y: 97.1, w: 5.4, h: 2.8 }, // desk, front-left leg
-  { x: 51.9, y: 92.9, w: 6.6, h: 3.1 }, // left shoe
-  { x: 56.9, y: 91.9, w: 6.6, h: 3.1 }, // right shoe
-  { x: 62.4, y: 84.8, w: 5.2, h: 2.8 }, // desk, back-right leg
-  { x: 73.9, y: 89.6, w: 5.4, h: 2.8 }, // desk, front-right leg
-  { x: 39.2, y: 85.4, w: 4.4, h: 2.2 }, // chair, left foot
-  { x: 48.1, y: 85.1, w: 4.4, h: 2.2 }, // chair, right foot
+// soft contact shadow pool right where each visible foot or desk leg meets the floor
+const CONTACT_SHADOWS: { label: string; cx: number; cy: number; rx: number; ry: number }[] = [
+  { label: 'desk-left',        cx: 566,  cy: 822, rx: 43, ry: 13 }, // desk, left leg
+  { label: 'desk-front-left',  cx: 717,  cy: 874, rx: 43, ry: 13 }, // desk, front-left leg
+  { label: 'shoe-left',        cx: 830,  cy: 836, rx: 53, ry: 14 }, // left shoe
+  { label: 'shoe-right',       cx: 910,  cy: 827, rx: 53, ry: 14 }, // right shoe
+  { label: 'desk-back-right',  cx: 998,  cy: 763, rx: 42, ry: 13 }, // desk, back-right leg
+  { label: 'desk-front-right', cx: 1182, cy: 806, rx: 43, ry: 13 }, // desk, front-right leg
 ];
 
+// "Meet Rashmi!" note: text position in % of the stage, arrow in stage units
+const NOTE = { x: 57.6, y: 5.2 };
+const NOTE_ARROW = 'M 922 116 C 902 120, 884 134, 876 158 M 868 142 L 876 160 L 892 148';
+
+// circled "A+": box position and width in % of the stage
+const GRADE = { x: 30.8, y: 31.5, w: 7.6 };
+
 /* Phone framing: the part of the 16:9 stage that is shown, in % of the
-- stage. It is a layout crop only (nothing is clipped), so the glow and
-- shadows fade out naturally past its edges. Tighter w = bigger figure. */
+- stage. It is a layout crop only (nothing is clipped). Tighter w = bigger figure. */
 const MOBILE_CROP = { x: 30.5, y: 10, w: 49, h: 95 };
 
 const CHAT_MESSAGE = "Hi, I'd like to book a free demo class.";
 
-const coralTint = (pct: number) =>
-  `color-mix(in srgb, var(--color-coral) ${pct}%, transparent)`;
-
-const shadowTint = (pct: number) =>
-  `color-mix(in srgb, var(--color-indigo-shadow) ${pct}%, transparent)`;
+const EYEBROW =
+  'inline-block rounded-sm border-[1.5px] border-terracotta px-3 py-1.5 text-xs sm:text-[0.8rem] xl:text-sm font-semibold uppercase tracking-[0.16em] text-terracotta';
 
 interface HeroArtProps {
   className?: string;
@@ -62,72 +54,194 @@ interface HeroArtProps {
 }
 
 function HeroArt({ className = '', style }: HeroArtProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState<boolean>(false);
+  // unique ids: the desktop and phone copies both render this component
+  const uid = useId().replace(/:/g, '');
+
+  // Play the entrance once the art scrolls into view. While it is on screen
+  // we feed the CSS two things: --p (0..1, how far the art has travelled
+  // across the screen) and --mx / --my (pointer, -1..1) for the parallax.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || typeof IntersectionObserver === 'undefined') {
+      setSeen(true);
+      return;
+    }
+
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let frame = 0;
+    let pFrame = 0;
+    let mx = 0;
+    let my = 0;
+
+    const update = () => {
+      frame = 0;
+      const { top, height } = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (vh - top) / (vh + height)));
+      el.style.setProperty('--p', p.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const applyPointer = () => {
+      pFrame = 0;
+      el.style.setProperty('--mx', mx.toFixed(3));
+      el.style.setProperty('--my', my.toFixed(3));
+    };
+    const onPointer = (e: PointerEvent) => {
+      mx = (e.clientX / window.innerWidth - 0.5) * 2;
+      my = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (!pFrame) pFrame = requestAnimationFrame(applyPointer);
+    };
+
+    const listen = (on: boolean) => {
+      const fn = on ? window.addEventListener : window.removeEventListener;
+      fn.call(window, 'scroll', onScroll, { passive: true } as AddEventListenerOptions);
+      fn.call(window, 'resize', onScroll, { passive: true } as AddEventListenerOptions);
+      if (finePointer) fn.call(window, 'pointermove', onPointer as EventListener, { passive: true } as AddEventListenerOptions);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSeen(true);
+          update();
+          listen(true);
+        } else {
+          listen(false);
+        }
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      listen(false);
+      if (frame) cancelAnimationFrame(frame);
+      if (pFrame) cancelAnimationFrame(pFrame);
+    };
+  }, []);
+
   return (
     <div
-      className={`isolate aspect-video pointer-events-none select-none ${className}`}
+      ref={ref}
+      data-in={seen}
+      className={`hero-art isolate aspect-video pointer-events-none select-none ${className}`}
       style={style}
     >
-      <div aria-hidden="true" className="absolute inset-0">
-        {/* warm light behind her whole figure: wide plateau, soft edge */}
-        <div
-          className="absolute aspect-square"
-          style={{
-            left: `${GLOW.x}%`,
-            top: `${GLOW.y}%`,
-            width: `${GLOW.size}%`,
-            transform: 'translate(-50%, -50%)',
-            background: `radial-gradient(closest-side, ${coralTint(60)}, ${coralTint(46)} 35%, ${coralTint(24)} 65%, ${coralTint(7)} 88%, transparent)`,
-          }}
-        />
+      {/* behind her: floor shadows */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1600 900"
+        className="absolute inset-0 h-full w-full overflow-visible"
+      >
+        <defs>
+          <radialGradient id={`${uid}-penumbra`}>
+            <stop offset="0%" style={{ stopColor: 'var(--color-navy)' }} stopOpacity="0.09" />
+            <stop offset="60%" style={{ stopColor: 'var(--color-navy)' }} stopOpacity="0.035" />
+            <stop offset="100%" style={{ stopColor: 'var(--color-navy)' }} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`${uid}-umbra`}>
+            <stop offset="0%" style={{ stopColor: 'var(--color-navy)' }} stopOpacity="0.2" />
+            <stop offset="60%" style={{ stopColor: 'var(--color-navy)' }} stopOpacity="0.08" />
+            <stop offset="100%" style={{ stopColor: 'var(--color-navy)' }} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`${uid}-contact`}>
+            <stop offset="0%" style={{ stopColor: 'var(--color-navy)' }} stopOpacity="0.42" />
+            <stop offset="52%" style={{ stopColor: 'var(--color-navy)' }} stopOpacity="0.17" />
+            <stop offset="100%" style={{ stopColor: 'var(--color-navy)' }} stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-        {/* wide, faint penumbra */}
-        <div
-          className="absolute"
-          style={{
-            left: `${PENUMBRA.x}%`,
-            top: `${PENUMBRA.y}%`,
-            width: `${PENUMBRA.w}%`,
-            height: `${PENUMBRA.h}%`,
-            transform: `translate(-50%, -50%) rotate(${PENUMBRA.tilt}deg)`,
-            background: `radial-gradient(closest-side, ${shadowTint(10)}, ${shadowTint(4)} 60%, transparent)`,
-          }}
-        />
-
-        {/* darker pool right under the furniture */}
-        <div
-          className="absolute"
-          style={{
-            left: `${UMBRA.x}%`,
-            top: `${UMBRA.y}%`,
-            width: `${UMBRA.w}%`,
-            height: `${UMBRA.h}%`,
-            transform: `translate(-50%, -50%) rotate(${UMBRA.tilt}deg)`,
-            background: `radial-gradient(closest-side, ${shadowTint(28)}, ${shadowTint(11)} 60%, transparent)`,
-          }}
-        />
-
-        {/* soft contact pool touching each foot */}
-        {CONTACT_SHADOWS.map((s) => (
-          <div
-            key={`${s.x}-${s.y}`}
-            className="absolute"
-            style={{
-              left: `${s.x + (s.x - GLOW.x) * DRIFT}%`,
-              top: `${s.y}%`,
-              width: `${s.w}%`,
-              height: `${s.h}%`,
-              transform: 'translate(-50%, -50%)',
-              background: `radial-gradient(closest-side, ${shadowTint(56)}, ${shadowTint(24)} 52%, transparent)`,
-            }}
+        <g className="art-ground art-t">
+          <ellipse
+            cx={PENUMBRA.cx}
+            cy={PENUMBRA.cy}
+            rx={PENUMBRA.rx}
+            ry={PENUMBRA.ry}
+            fill={`url(#${uid}-penumbra)`}
+            transform={`rotate(${PENUMBRA.tilt} ${PENUMBRA.cx} ${PENUMBRA.cy})`}
           />
-        ))}
-      </div>
+          <ellipse
+            cx={UMBRA.cx}
+            cy={UMBRA.cy}
+            rx={UMBRA.rx}
+            ry={UMBRA.ry}
+            fill={`url(#${uid}-umbra)`}
+            transform={`rotate(${UMBRA.tilt} ${UMBRA.cx} ${UMBRA.cy})`}
+          />
+          {CONTACT_SHADOWS.map((s) => (
+            <ellipse
+              key={s.label}
+              cx={s.cx}
+              cy={s.cy}
+              rx={s.rx}
+              ry={s.ry}
+              fill={`url(#${uid}-contact)`}
+            />
+          ))}
+        </g>
+      </svg>
 
       <img
         src={heroIllustration}
         alt="Rashmi working at her desk with books and laptop"
-        className="relative z-10 h-full w-full object-contain"
+        className="art-figure-img absolute inset-0 z-10 h-full w-full object-contain"
       />
+
+      {/* in front of her: handwritten notes */}
+      <div className="art-note absolute inset-0 z-20">
+        <span
+          className="art-note-text absolute block font-hand font-semibold text-pen"
+          style={{ left: `${NOTE.x}%`, top: `${NOTE.y}%` }}
+        >
+          Meet Rashmi!
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1600 900"
+          fill="none"
+          className="absolute inset-0 h-full w-full overflow-visible"
+        >
+          <path
+            className="art-arrow stroke-pen"
+            d={NOTE_ARROW}
+            strokeWidth="3.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            pathLength={1}
+          />
+        </svg>
+      </div>
+
+      <div className="art-grade absolute inset-0 z-20">
+        <span
+          className="art-grade-text absolute grid place-items-center font-hand font-semibold text-pen"
+          style={{ left: `${GRADE.x}%`, top: `${GRADE.y}%`, width: `${GRADE.w}%`, aspectRatio: '1.25' }}
+        >
+          A+
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 80"
+            fill="none"
+            className="absolute inset-0 h-full w-full overflow-visible"
+          >
+            <path
+              className="art-grade-ring stroke-pen"
+              d="M 14 52 C 6 22, 30 8, 56 8 C 82 8, 96 26, 90 48 C 84 68, 58 74, 36 70 C 16 66, 6 54, 10 38 C 12 28, 24 18, 40 14"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              pathLength={1}
+            />
+          </svg>
+        </span>
+      </div>
     </div>
   );
 }
@@ -156,7 +270,7 @@ interface HeroProps {
   onBookDemo?: () => void;
 }
 
-export default function Hero({ onBookDemo }: HeroProps) {
+export default function Hero(_props: HeroProps) {
   const [showWhatsApp, setShowWhatsApp] = useState<boolean>(false);
   const [fabVisible, setFabVisible] = useState<boolean>(false);
   const mobileCtaRef = useRef<HTMLDivElement>(null);
@@ -177,19 +291,14 @@ export default function Hero({ onBookDemo }: HeroProps) {
     return () => observer.disconnect();
   }, []);
 
-  const handleDesktopDemoClick = () => {
-    setShowWhatsApp(true);
-    onBookDemo?.();
-  };
-
   const DemoButton = () => (
     <div className="flex flex-col items-center lg:items-start gap-2.5 xl:gap-3">
       <div className="min-h-14 flex items-center">
         {!showWhatsApp ? (
           <button
             type="button"
-            onClick={handleDesktopDemoClick}
-            className="inline-flex h-14 items-center gap-2.5 px-7 rounded-xl bg-terracotta hover:bg-terracotta-dark hover:-translate-y-0.5 active:translate-y-0 text-white font-semibold text-base sm:text-lg shadow-[0_14px_28px_-10px_color-mix(in_srgb,var(--color-terracotta)_55%,transparent)] transition-all duration-200 cursor-pointer"
+            onClick={() => setShowWhatsApp(true)}
+            className="stamp inline-flex h-14 items-center gap-2.5 bg-terracotta px-7 text-base sm:text-lg font-semibold text-white cursor-pointer"
           >
             <Calendar size={20} />
             Book a free demo class
@@ -200,7 +309,7 @@ export default function Hero({ onBookDemo }: HeroProps) {
               href={chatHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-14 items-center gap-3 pl-3 pr-7 rounded-xl bg-navy hover:bg-navy-light text-cream font-semibold text-base sm:text-lg tracking-wide shadow-[0_14px_28px_-10px_color-mix(in_srgb,var(--color-navy)_45%,transparent)] transition-all duration-200"
+              className="stamp inline-flex h-14 items-center gap-3 bg-navy pl-3 pr-7 text-base sm:text-lg font-semibold tracking-wide text-cream [--stamp-shadow:var(--color-terracotta)]"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-whatsapp text-white">
                 <WhatsAppIcon size={20} />
@@ -212,7 +321,7 @@ export default function Hero({ onBookDemo }: HeroProps) {
               type="button"
               onClick={() => setShowWhatsApp(false)}
               aria-label="Back to the demo class button"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-navy/15 bg-white/60 text-navy/70 hover:text-terracotta transition-colors cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-sm border-2 border-navy/30 bg-paper-card text-navy/70 transition-colors hover:border-navy hover:text-terracotta cursor-pointer"
             >
               <X size={18} />
             </button>
@@ -233,49 +342,51 @@ export default function Hero({ onBookDemo }: HeroProps) {
 
   return (
     <>
-      <section className="relative isolate w-full overflow-hidden lg:min-h-dvh">
+      <section className="ruled relative isolate w-full overflow-hidden border-b-2 border-navy bg-paper lg:min-h-dvh">
 
-        {/* Background glows (the coral one lives inside HeroArt, glued to her) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -left-64 -top-48 h-[42rem] w-[42rem] rounded-full bg-periwinkle/55 blur-[135px]" />
-          <div className="absolute bottom-[-10rem] left-[10%] h-[34rem] w-[34rem] rounded-full bg-lavender/45 blur-[135px]" />
-          <div className="hidden lg:block absolute right-[-8rem] bottom-[-8rem] h-[36rem] w-[36rem] rounded-full bg-periwinkle/45 blur-[135px]" />
-        </div>
+        {/* margin line, like an exercise book */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-3 sm:left-5 lg:left-8 xl:left-12 w-0.5 bg-pen/35"
+        />
 
         {/* ================= MOBILE & TABLET PORTRAIT ================= */}
         <div className="lg:hidden">
-          <div className="relative flex flex-col items-center gap-7 sm:gap-9 md:gap-10 px-6 pt-24 pb-10 sm:px-12 sm:pt-28 sm:pb-14 md:pt-32 md:pb-16">
+          <div className="relative flex flex-col items-center gap-7 sm:gap-9 md:gap-10 px-6 pt-24 pb-10 sm:px-12 sm:pt-28 sm:pb-14 md:pt-[7.5rem] md:pb-16">
             <div className="relative z-10 mx-auto max-w-[34rem] md:max-w-[38rem] text-center">
-              <p className="text-[0.95rem] md:text-base font-semibold tracking-wide text-terracotta-dark">
-                ICSE &amp; CBSE · Classes 5–12
-              </p>
+              <p className={EYEBROW}>ICSE &amp; CBSE · Classes 5–12</p>
 
-              <h1 className="mt-2.5 font-display text-[2rem] sm:text-4xl md:text-[2.65rem] font-semibold leading-[1.15] tracking-[-0.02em] text-navy text-balance">
-                English Tuition Built for Clarity &amp; Confidence
+              <h1 className="mt-4 font-display text-[2rem] sm:text-4xl md:text-[2.65rem] font-semibold leading-[1.3] tracking-[-0.02em] text-navy text-balance">
+                <span className="block">
+                  <mark className="hl">English Tuition</mark> Built for
+                </span>
+                <span className="mt-2 sm:mt-2 block">
+                  Clarity &amp; Confidence
+                </span>
               </h1>
 
               <p className="mt-4 text-[1.0625rem] sm:text-lg leading-[1.7] text-steel text-pretty">
                 Inspiring lifelong learning through clear explanations, patient doubt-clearing, and structured weekly practice.
               </p>
 
-              {/* Sleek pill CTA tailored for mobile & tablet portrait */}
-              <div ref={mobileCtaRef} className="mt-6 sm:mt-7 flex flex-col items-center gap-2">
+              {/* CTA tailored for mobile & tablet portrait */}
+              <div ref={mobileCtaRef} className="mt-6 sm:mt-7 flex flex-col items-center gap-2.5">
                 {!showWhatsApp ? (
                   <button
                     type="button"
                     onClick={() => setShowWhatsApp(true)}
-                    className="inline-flex h-12 sm:h-[3.25rem] items-center justify-center gap-2 rounded-full bg-terracotta hover:bg-terracotta-dark active:scale-[0.98] px-6 sm:px-7 text-[0.95rem] sm:text-base font-semibold text-white shadow-[0_12px_24px_-10px_color-mix(in_srgb,var(--color-terracotta)_60%,transparent)] transition-all duration-200 cursor-pointer"
+                    className="stamp inline-flex h-12 sm:h-[3.25rem] items-center justify-center gap-2 bg-terracotta px-6 sm:px-7 text-[0.95rem] sm:text-base font-semibold text-white cursor-pointer"
                   >
                     <Calendar size={17} strokeWidth={2.1} aria-hidden="true" />
                     <span>Book a free demo class</span>
                   </button>
                 ) : (
-                  <div className="inline-flex h-12 sm:h-[3.25rem] items-center gap-1.5 rounded-full bg-navy p-1.5 pr-2 text-cream shadow-[0_14px_28px_-10px_rgba(30,43,69,0.5)]">
+                  <div className="inline-flex items-center gap-2">
                     <a
                       href={chatHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2.5 pl-0.5 pr-2 text-[0.95rem] sm:text-base font-semibold tracking-wide"
+                      className="stamp inline-flex h-12 sm:h-[3.25rem] items-center gap-2.5 bg-navy pl-2 pr-5 text-[0.95rem] sm:text-base font-semibold tracking-wide text-cream [--stamp-shadow:var(--color-terracotta)]"
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-whatsapp text-white">
                         <WhatsAppIcon size={18} />
@@ -287,9 +398,9 @@ export default function Hero({ onBookDemo }: HeroProps) {
                       type="button"
                       onClick={() => setShowWhatsApp(false)}
                       aria-label="Back to demo button"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-cream/80 hover:bg-white/20 transition-colors cursor-pointer"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border-2 border-navy/30 bg-paper-card text-navy/70 transition-colors hover:border-navy hover:text-terracotta cursor-pointer"
                     >
-                      <X size={15} />
+                      <X size={16} />
                     </button>
                   </div>
                 )}
@@ -312,19 +423,22 @@ export default function Hero({ onBookDemo }: HeroProps) {
         </div>
 
         {/* ================= TABLET LANDSCAPE & DESKTOP ================= */}
-        <div className="hidden lg:flex relative min-h-dvh items-center px-6 sm:px-12 lg:pl-16 xl:pl-24 lg:pr-12 pt-28 pb-10 xl:pt-32 2xl:pt-36 2xl:pb-12">
+        <div className="hidden lg:flex relative min-h-dvh items-center px-6 sm:px-12 lg:pl-16 xl:pl-24 lg:pr-12 pt-40 pb-10 xl:pt-[11.5rem] 2xl:pt-48 2xl:pb-12">
 
-          <HeroArt className="absolute top-[50%] -translate-y-1/2 lg:right-[-11vw] xl:right-[-11vw] 2xl:right-[-8vw] lg:h-[44vw] xl:h-[min(72dvh,42rem)] 2xl:h-[80dvh]" />
+          <HeroArt className="absolute lg:top-[53%] xl:top-[54%] -translate-y-1/2 lg:right-[-11vw] xl:right-[-11vw] 2xl:right-[-8vw] lg:h-[44vw] xl:h-[min(72dvh,42rem)] 2xl:h-[80dvh]" />
 
           <div className="w-full grid grid-cols-12 items-center gap-8 xl:gap-10">
-            <div className="col-span-7 ml-0 xl:ml-[2vw] 2xl:ml-[4vw] mt-2 text-left z-10 flex flex-col items-start">
+            <div className="col-span-7 ml-0 xl:ml-[2vw] 2xl:ml-[4vw] text-left z-10 flex flex-col items-start">
 
-              <p className="text-base xl:text-lg 2xl:text-xl font-semibold tracking-wide text-terracotta">
-                ICSE &amp; CBSE · Classes 5–12
-              </p>
+              <p className={EYEBROW}>ICSE &amp; CBSE · Classes 5–12</p>
 
-              <h1 className="mt-2.5 xl:mt-3 font-display text-4xl xl:text-[2.85rem] 2xl:text-[3.35rem] font-semibold leading-[1.13] tracking-[-0.02em] text-navy max-w-[33rem] xl:max-w-[35rem] 2xl:max-w-[36rem] text-balance">
-                English Tuition Built for Clarity &amp; Confidence
+              <h1 className="mt-4 xl:mt-5 font-display text-4xl xl:text-[2.85rem] 2xl:text-[3.35rem] font-semibold leading-[1.3] tracking-[-0.02em] text-navy max-w-[34rem] xl:max-w-[37rem] 2xl:max-w-[40rem] text-balance">
+                <span className="block">
+                  <mark className="hl">English Tuition</mark> Built for
+                </span>
+                <span className="mt-2 xl:mt-3 block">
+                  Clarity &amp; Confidence
+                </span>
               </h1>
 
               <p className="mt-4 xl:mt-5 text-base xl:text-lg 2xl:text-xl leading-[1.68] text-steel max-w-[32rem] xl:max-w-[34rem] text-pretty">
@@ -335,7 +449,7 @@ export default function Hero({ onBookDemo }: HeroProps) {
                 <DemoButton />
               </div>
 
-              <div className="w-full max-w-[32rem] xl:max-w-[34rem] mt-8 xl:mt-10 2xl:mt-14">
+              <div className="w-full max-w-[32rem] xl:max-w-[34rem] mt-9 xl:mt-11 2xl:mt-14">
                 <TestimonialCard />
               </div>
 

@@ -12,14 +12,8 @@ export default function About({ photoSrc }: AboutProps) {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative isolate w-full scroll-mt-24 overflow-hidden py-16 sm:py-24 md:py-28 lg:py-32 px-6 sm:px-12 lg:px-16 xl:px-24"
+      className="relative isolate w-full scroll-mt-20 overflow-hidden bg-canvas pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16 px-6 sm:px-12 lg:px-16 xl:px-24"
     >
-      {/* Ambient background glows matching Hero */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -right-48 top-12 h-[34rem] w-[34rem] rounded-full bg-periwinkle/45 blur-[135px]" />
-        <div className="absolute -left-56 bottom-8 h-[32rem] w-[32rem] rounded-full bg-lavender/40 blur-[135px]" />
-      </div>
-
       <div className="lg:mx-[2vw] xl:mx-[4vw]">
         {/* Mobile & Tablet Portrait: Intro -> Portrait -> Credentials
             Tablet Landscape & Desktop (lg+): Portrait left, Intro + Credentials right */}

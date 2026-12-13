@@ -43,7 +43,7 @@ export default function Navbar() {
   const [active, setActive] = useState<string>(NAV_LINKS[0].href);
   const [scrolled, setScrolled] = useState<boolean>(false);
 
-  // Frosted backdrop on scroll + reliable scroll-spy across all sections
+  // Solid paper bar on scroll + reliable scroll-spy across all sections
   useEffect(() => {
     let ticking = false;
 
@@ -136,8 +136,8 @@ export default function Navbar() {
       <header
         className={`fixed top-0 left-0 right-0 z-30 px-6 sm:px-12 lg:px-16 xl:px-24 flex flex-col transition-all duration-300 ${
           scrolled
-            ? 'pointer-events-auto py-2.5 lg:py-3 bg-white/75 backdrop-blur-xl shadow-[0_10px_30px_-20px_rgba(30,43,69,0.35)]'
-            : 'pointer-events-none pt-3.5 sm:pt-5 lg:pt-8 xl:pt-10'
+            ? 'pointer-events-auto py-2 lg:py-2.5 bg-paper border-b-[1.5px] border-navy/25'
+            : 'pointer-events-none pt-2 sm:pt-3 lg:pt-4 xl:pt-5'
         }`}
       >
         <div className="w-full flex items-center justify-between gap-4 lg:gap-8">
@@ -193,17 +193,29 @@ export default function Navbar() {
                       href={href}
                       onClick={(e) => handleLinkClick(e, href)}
                       aria-current={isActive ? 'true' : undefined}
-                      className={`relative py-1.5 text-base xl:text-[17px] font-medium transition-colors duration-200 ${
-                        isActive ? 'text-terracotta-dark' : 'text-slate hover:text-navy'
+                      className={`relative inline-block py-1.5 text-base xl:text-[17px] font-medium transition-colors duration-200 ${
+                        isActive ? 'text-navy' : 'text-slate hover:text-navy'
                       }`}
                     >
                       {label}
-                      <span
+                      {/* red-pen squiggle, drawn in when the link becomes active */}
+                      <svg
                         aria-hidden="true"
-                        className={`mt-0.5 block h-0.5 rounded-full bg-terracotta transition-all duration-200 ${
-                          isActive ? 'w-full opacity-100' : 'w-0 opacity-0'
-                        }`}
-                      />
+                        viewBox="0 0 100 10"
+                        preserveAspectRatio="none"
+                        fill="none"
+                        className="pointer-events-none absolute -bottom-0.5 -left-1.5 h-2.5 w-[calc(100%+0.75rem)] overflow-visible"
+                      >
+                        <path
+                          d="M2 6 C 18 1, 30 9, 48 4 S 80 8, 98 3"
+                          className="stroke-pen transition-[stroke-dashoffset] duration-500 ease-out"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          pathLength={1}
+                          strokeDasharray="1 2"
+                          strokeDashoffset={isActive ? 0 : 1.03}
+                        />
+                      </svg>
                     </a>
                   </li>
                 );
@@ -214,9 +226,9 @@ export default function Navbar() {
               href={CONTACT_HREF}
               onClick={(e) => handleLinkClick(e, CONTACT_HREF)}
               aria-current={active === CONTACT_HREF ? 'true' : undefined}
-              className={`group inline-flex items-center gap-1.5 rounded-full bg-terracotta hover:bg-terracotta-dark px-6 xl:px-7 text-base xl:text-[17px] font-semibold text-white shadow-[0_12px_24px_-10px_color-mix(in_srgb,var(--color-terracotta)_55%,transparent)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 ${
-                scrolled ? 'h-11 xl:h-12' : 'h-12 xl:h-14'
-              }`}
+              className={`stamp group inline-flex items-center gap-1.5 bg-paper px-5 xl:px-6 text-base xl:text-[17px] font-semibold text-navy [--stamp-shadow:var(--color-blush-deep)] ${
+                scrolled ? 'h-10 xl:h-11' : 'h-11 xl:h-12'
+              } ${active === CONTACT_HREF ? 'bg-highlight' : ''}`}
             >
               Contact us
               <ArrowUpRight
@@ -235,7 +247,7 @@ export default function Navbar() {
             aria-label="Toggle menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="pointer-events-auto lg:hidden self-center flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/70 backdrop-blur-xl text-navy shadow-[0_8px_20px_-10px_rgba(30,43,69,0.35)] cursor-pointer transition-transform active:scale-95"
+            className="stamp pointer-events-auto lg:hidden self-center flex h-11 w-11 shrink-0 items-center justify-center bg-paper text-navy [--stamp-shadow:var(--color-blush-deep)] cursor-pointer"
           >
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -245,7 +257,7 @@ export default function Navbar() {
         <ul
           id="mobile-menu"
           aria-hidden={!open}
-          className={`pointer-events-auto lg:hidden absolute inset-x-6 sm:inset-x-12 top-full mt-2 rounded-3xl border border-white/70 bg-white/90 backdrop-blur-xl p-2 shadow-[0_24px_60px_-24px_rgba(30,43,69,0.45)] transition-[opacity,transform,visibility] duration-200 ${
+          className={`pointer-events-auto lg:hidden absolute inset-x-6 sm:inset-x-12 top-full mt-2 rounded-sm border-2 border-navy bg-paper p-2 shadow-[5px_5px_0_var(--color-blush-deep)] transition-[opacity,transform,visibility] duration-200 ${
             open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0'
           }`}
         >
@@ -257,17 +269,17 @@ export default function Navbar() {
                   href={href}
                   onClick={(e) => handleLinkClick(e, href)}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`flex h-14 items-center gap-4 rounded-2xl px-4 text-[1.0625rem] font-medium transition-colors duration-200 ${
+                  className={`flex h-14 items-center gap-4 rounded-sm px-4 text-[1.0625rem] font-medium transition-colors duration-200 ${
                     isActive
-                      ? 'bg-terracotta/10 text-terracotta-dark'
+                      ? 'bg-highlight/60 text-navy'
                       : 'text-slate hover:bg-navy/5 hover:text-navy active:bg-navy/5'
                   }`}
                 >
                   <span
-                    className={`flex h-9 w-9 items-center justify-center rounded-full ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-sm border ${
                       isActive
-                        ? 'bg-terracotta/15 text-terracotta-dark'
-                        : 'bg-navy/[0.07] text-navy/70'
+                        ? 'border-navy bg-paper-card text-navy'
+                        : 'border-navy/20 text-navy/70'
                     }`}
                   >
                     <Icon size={18} strokeWidth={2} />
@@ -286,7 +298,7 @@ export default function Navbar() {
           aria-label="Close menu"
           tabIndex={-1}
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-20 lg:hidden cursor-default bg-navy/15 backdrop-blur-[3px]"
+          className="fixed inset-0 z-20 lg:hidden cursor-default bg-navy/20"
         />
       )}
     </>

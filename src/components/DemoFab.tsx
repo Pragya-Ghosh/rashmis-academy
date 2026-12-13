@@ -12,12 +12,12 @@ interface DemoFabProps {
 }
 
 /**
-- Sticky "book a free demo class" circle for phones.
-- Tap it: the circle flips and stretches into a WhatsApp pill showing the
-- number. Tapping the pill opens the WhatsApp app (wa.me) on that chat.
+ * Sticky "book a free demo class" circle for phones.
+ * Tap it: the circle flips and stretches into a WhatsApp pill showing the
+ * number. Tapping the pill opens the WhatsApp app (wa.me) on that chat.
  *
-- Rendered in a portal on <body> so no section's stacking context can ever
-- cover it while the page scrolls.
+ * Rendered in a portal on <body> so no section's stacking context can ever
+ * cover it while the page scrolls.
  */
 export default function DemoFab({ className = '' }: DemoFabProps) {
   const [open, setOpen] = useState<boolean>(false);
@@ -71,19 +71,19 @@ export default function DemoFab({ className = '' }: DemoFabProps) {
       {/* label bubble, shown briefly on first load */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-full right-0 mb-3 whitespace-nowrap rounded-2xl bg-navy px-4 py-2.5 text-[0.9375rem] font-medium text-cream shadow-[0_12px_28px_-10px_rgba(30,43,69,0.5)] transition-all duration-300 ${
+        className={`pointer-events-none absolute bottom-full right-0 mb-3.5 whitespace-nowrap rounded-sm border-2 border-navy bg-paper-card px-4 py-2.5 text-[0.9375rem] font-semibold text-navy shadow-[3px_3px_0_var(--color-blush-deep)] transition-all duration-300 ${
           hint && !open ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
         }`}
       >
         Book a free demo class
-        <span className="absolute -bottom-1 right-6 h-2.5 w-2.5 rotate-45 rounded-[2px] bg-navy" />
+        <span className="absolute -bottom-[7px] right-6 h-3 w-3 rotate-45 border-b-2 border-r-2 border-navy bg-paper-card" />
       </div>
 
       {/* soft pulse ring behind the circle */}
       {pulse && !open && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-0 h-16 w-16 rounded-full bg-terracotta/40 animate-ping [animation-duration:2.4s] motion-reduce:hidden"
+          className="pointer-events-none absolute bottom-0 right-0 h-16 w-16 rounded-full bg-terracotta/35 animate-ping [animation-duration:2.4s] motion-reduce:hidden"
         />
       )}
 
@@ -102,7 +102,7 @@ export default function DemoFab({ className = '' }: DemoFabProps) {
             aria-label="Book a free demo class"
             aria-expanded={open}
             tabIndex={open ? -1 : 0}
-            className={`absolute inset-0 flex items-center justify-center rounded-full bg-terracotta text-white shadow-[0_16px_32px_-10px_color-mix(in_srgb,var(--color-terracotta)_65%,transparent)] [backface-visibility:hidden] active:scale-95 transition-transform ${
+            className={`absolute inset-0 flex items-center justify-center rounded-full border-2 border-navy bg-terracotta text-white shadow-[3px_3px_0_var(--color-navy)] [backface-visibility:hidden] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_var(--color-navy)] transition-[transform,box-shadow] ${
               open ? 'pointer-events-none' : 'cursor-pointer'
             }`}
           >
@@ -112,7 +112,7 @@ export default function DemoFab({ className = '' }: DemoFabProps) {
           {/* BACK: the WhatsApp pill */}
           <div
             aria-hidden={!open}
-            className={`absolute inset-0 flex items-center gap-1.5 rounded-full bg-navy px-2 text-cream shadow-[0_16px_32px_-10px_rgba(30,43,69,0.55)] [backface-visibility:hidden] [transform:rotateY(180deg)] ${
+            className={`absolute inset-0 flex items-center gap-1.5 rounded-full border-2 border-navy bg-navy px-2 text-cream shadow-[3px_3px_0_var(--color-terracotta)] [backface-visibility:hidden] [transform:rotateY(180deg)] ${
               open ? '' : 'pointer-events-none'
             }`}
           >

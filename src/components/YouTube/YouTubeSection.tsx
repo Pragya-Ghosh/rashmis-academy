@@ -10,14 +10,8 @@ export default function YouTubeSection({ channel = YOUTUBE_CHANNEL }: YouTubeSec
     <section
       id="videos"
       aria-labelledby="youtube-heading"
-      className="relative isolate w-full scroll-mt-24 overflow-hidden bg-sky-mist/45 py-16 sm:py-24 md:py-28 lg:py-32 px-6 sm:px-12 lg:px-16 xl:px-24"
+      className="relative isolate w-full scroll-mt-20 overflow-hidden bg-canvas py-10 sm:py-14 lg:py-16 px-6 sm:px-12 lg:px-16 xl:px-24"
     >
-      {/* Ambient background glows matching Hero & About */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-48 top-16 h-[34rem] w-[34rem] rounded-full bg-lavender/50 blur-[135px]" />
-        <div className="absolute -right-56 bottom-8 h-[32rem] w-[32rem] rounded-full bg-periwinkle/45 blur-[135px]" />
-      </div>
-
       <div className="lg:mx-[2vw] xl:mx-[4vw]">
         <div>
           <p className="text-[0.95rem] md:text-base xl:text-lg 2xl:text-xl font-semibold tracking-wide text-terracotta-dark lg:text-terracotta">

@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -5,11 +6,13 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-serif: "Lora", Georgia, serif;
+  --font-hand: "Caveat", "Segoe Script", cursive;
 
   --color-navy: #1E2B45;
   --color-navy-light: #2B3D61;
-  --color-terracotta: #C85A32;
-  --color-terracotta-dark: #B24B26;
+  /* darker than before so white text on it passes contrast (5.4:1) */
+  --color-terracotta: #B24B26;
+  --color-terracotta-dark: #9A3F1E;
   --color-coral: #F28C6B;
   --color-periwinkle: #B9C6F2;
   --color-lavender: #C9B8F0;
@@ -21,19 +24,255 @@
   --color-sky-mist: #DCE6F7;
   --color-ice: #EBF1FA;
   --color-whatsapp: #25D366;
+
+  /* red pen on paper */
+  --color-canvas: #F6F5EF;
+  --color-paper: #F6F1E7;
+  --color-paper-card: #FFFDF7;
+  --color-pen: #B8402A;
+  --color-highlight: #F7D95E;
+  --color-blush: #EDC3AB;
+  --color-blush-deep: #E7B9A0;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
     color: var(--color-ink);
-    background: linear-gradient(
-      115deg,
-      var(--color-sky-mist) 0%,
-      var(--color-ice) 48%,
-      var(--color-cream) 100%
-    );
+    background-color: var(--color-canvas);
     min-height: 100vh;
     margin: 0;
   }
+}
+
+@layer components {
+  /* exercise-book ruled lines */
+  .ruled {
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent 31px,
+      color-mix(in srgb, var(--color-navy) 7%, transparent) 31px,
+      color-mix(in srgb, var(--color-navy) 7%, transparent) 32px
+    );
+    background-position: 0 8px;
+  }
+
+  /* square-cornered button with a hard offset shadow that presses in */
+  .stamp {
+    border: 2px solid var(--color-navy);
+    border-radius: 2px;
+    box-shadow: 4px 4px 0 var(--stamp-shadow, var(--color-navy));
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+  }
+  .stamp:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--stamp-shadow, var(--color-navy));
+  }
+  .stamp:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--stamp-shadow, var(--color-navy));
+  }
+
+  /* organic chisel-tip highlighter swipe behind a headline phrase */
+  .hl {
+    position: relative;
+    display: inline;
+    isolation: isolate;
+    color: inherit;
+    background-color: transparent;
+  }
+
+  .hl::before {
+    content: "";
+    position: absolute;
+    inset: -0.02em -0.22em -0.06em -0.2em;
+    z-index: -1;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 48' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='ink' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23F7D95E' stop-opacity='0.92'/%3E%3Cstop offset='12%25' stop-color='%23F7D95E' stop-opacity='0.78'/%3E%3Cstop offset='86%25' stop-color='%23F7D95E' stop-opacity='0.74'/%3E%3Cstop offset='100%25' stop-color='%23F7D95E' stop-opacity='0.88'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M11 9 C62 6, 134 10, 192 6 C214 5, 229 6, 238 7 L229 41 C178 44, 114 39, 58 43 C30 45, 13 42, 2 41 Z' fill='url(%23ink)'/%3E%3C/svg%3E");
+  }
+}
+
+/* ------------------------------------------------------------------ *
+- HERO ART MOTION
+ *
+- Understated, paper-and-ink motion:
+-   1. SCROLL   Subtle vertical drift from --p (0..1, set by Hero.tsx).
+-   2. ENTRANCE Soft fade-in and gentle red-pen strokes once in view.
+-   3. IDLE     Slow, barely-there breathing on the handwritten notes.
+ *
+- Everything disables cleanly under prefers-reduced-motion.
+- ------------------------------------------------------------------ */
+.hero-art {
+  --p: 0.5;
+  container-type: inline-size;
+}
+
+.art-t {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.art-arrow,
+.art-grade-ring {
+  stroke-dasharray: 1 2;
+}
+
+.art-note {
+  transform: translate3d(0, calc((var(--p) - 0.5) * -2.2cqw), 0);
+  transform-origin: 58% 10%;
+  opacity: clamp(0, calc(1 - (var(--p) - 0.65) * 4.5), 1);
+}
+.art-grade {
+  transform: translate3d(0, calc((var(--p) - 0.5) * -1.5cqw), 0);
+  transform-origin: 34.6% 36%;
+  opacity: clamp(0, calc(1 - (var(--p) - 0.65) * 4.5), 1);
+}
+.art-note-text {
+  font-size: 3.4cqw;
+  rotate: 5deg;
+  white-space: nowrap;
+  line-height: 1;
+}
+.art-grade-text {
+  font-size: 4.8cqw;
+  rotate: -8deg;
+  line-height: 1;
+}
+
+.doodle-draw {
+  stroke-dasharray: 1 2;
+}
+
+.doodle-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* before the art is on screen: hold everything at its starting frame */
+  .hero-art[data-in='false'] :is(.art-ground, .art-figure-img, .art-note-text, .art-grade-text) {
+    opacity: 0;
+  }
+  .hero-art[data-in='false'] :is(.art-arrow, .art-grade-ring) {
+    stroke-dashoffset: 1.03;
+  }
+
+  /* Rashmi and her floor shadow fade in softly */
+  .hero-art[data-in='true'] .art-ground {
+    animation: art-fade 0.8s ease-out 0.2s both;
+  }
+  .hero-art[data-in='true'] .art-figure-img {
+    animation: art-settle 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  }
+
+  /* Red-pen margin notes draw in calmly, then breathe slowly */
+  .hero-art[data-in='true'] .art-note {
+    animation: art-note-point 7s ease-in-out 1.5s infinite;
+  }
+  .hero-art[data-in='true'] .art-note-text {
+    animation: art-write 0.7s cubic-bezier(0.35, 0, 0.2, 1) 0.5s both;
+  }
+  .hero-art[data-in='true'] .art-arrow {
+    animation: art-draw 0.5s ease-out 0.95s both;
+  }
+
+  .hero-art[data-in='true'] .art-grade {
+    animation: art-grade-float 8s ease-in-out 1.8s infinite;
+  }
+  .hero-art[data-in='true'] .art-grade-text {
+    animation: art-stamp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both;
+  }
+  .hero-art[data-in='true'] .art-grade-ring {
+    animation: art-draw 0.6s ease-out 1.15s both;
+  }
+
+  /* Headline highlighter swipes smoothly across */
+  .hl::before {
+    animation: hl-sweep 0.75s cubic-bezier(0.25, 0.85, 0.3, 1) 0.35s both;
+  }
+
+  /* Contact margin doodle: sketches itself on scroll, then pulses ring waves & sparkles */
+  .contact-doodle[data-in='false'] .doodle-draw {
+    stroke-dashoffset: 1.03;
+  }
+  .contact-doodle[data-in='false'] :is(.doodle-say-hi, .doodle-wave-1, .doodle-wave-2, .doodle-sparkle) {
+    opacity: 0;
+  }
+
+  .contact-doodle[data-in='true'] .doodle-face {
+    animation: art-draw 0.75s cubic-bezier(0.25, 0.9, 0.3, 1) 0.05s both;
+  }
+  .contact-doodle[data-in='true'] .doodle-feature {
+    animation: art-draw 0.45s ease-out 0.45s both;
+  }
+  .contact-doodle[data-in='true'] .doodle-phone {
+    animation: art-draw 0.65s cubic-bezier(0.25, 0.9, 0.3, 1) 0.55s both;
+  }
+  .contact-doodle[data-in='true'] .doodle-say-hi {
+    animation: art-write 0.6s cubic-bezier(0.35, 0, 0.2, 1) 0.8s both;
+  }
+  .contact-doodle[data-in='true'] .doodle-arrow-line {
+    animation: art-draw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.95s both;
+  }
+  .contact-doodle[data-in='true'] .doodle-arrow-head {
+    animation: art-draw 0.28s ease-out 1.7s both;
+  }
+  .contact-doodle[data-in='true'] .doodle-wave-1 {
+    animation: doodle-ring 3.4s ease-out 1.2s infinite;
+  }
+  .contact-doodle[data-in='true'] .doodle-wave-2 {
+    animation: doodle-ring 3.4s ease-out 1.45s infinite;
+  }
+  .contact-doodle[data-in='true'] .doodle-sparkle-1 {
+    animation: doodle-twinkle 4.4s ease-in-out 1.3s infinite;
+  }
+  .contact-doodle[data-in='true'] .doodle-sparkle-2 {
+    animation: doodle-twinkle 4.4s ease-in-out 2.7s infinite;
+  }
+}
+
+@keyframes art-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes art-settle {
+  from { opacity: 0; translate: 0 0.9cqw; }
+  to   { opacity: 1; translate: 0 0; }
+}
+@keyframes art-draw {
+  from { stroke-dashoffset: 1.03; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes art-write {
+  from { opacity: 1; clip-path: inset(-15% 100% -15% 0); }
+  to   { opacity: 1; clip-path: inset(-15% -6% -15% 0); }
+}
+@keyframes art-note-point {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50%      { translate: 0 -0.22cqw; rotate: 0.75deg; }
+}
+@keyframes art-grade-float {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50%      { translate: 0 -0.25cqw; rotate: -0.9deg; }
+}
+@keyframes art-stamp {
+  from { opacity: 0; scale: 1.14; rotate: -10deg; }
+  to   { opacity: 1; scale: 1; rotate: -8deg; }
+}
+@keyframes hl-sweep {
+  from { clip-path: inset(-12% 102% -12% -4%); }
+  to   { clip-path: inset(-12% -4% -12% -4%); }
+}
+@keyframes doodle-ring {
+  0%   { opacity: 0; translate: -1px 1px; }
+  18%  { opacity: 0.9; translate: 0 0; }
+  58%  { opacity: 0; translate: 2.5px -2.5px; }
+  100% { opacity: 0; translate: 2.5px -2.5px; }
+}
+@keyframes doodle-twinkle {
+  0%, 100% { opacity: 0.35; scale: 0.85; }
+  50%      { opacity: 1; scale: 1.08; }
 }

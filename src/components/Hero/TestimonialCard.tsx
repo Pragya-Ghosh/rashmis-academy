@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Quote } from 'lucide-react';
 
 interface Testimonial {
   quote: string;
@@ -57,14 +56,13 @@ export default function TestimonialCard({ className = '' }: TestimonialCardProps
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className={`relative w-full rounded-2xl border border-white/70 bg-white/55 backdrop-blur-md shadow-[0_10px_30px_-16px_rgba(30,43,69,0.3)] px-6 pt-7 pb-5 ${className}`}
+      className={`relative w-full -rotate-[1.2deg] rounded-sm border-[1.5px] border-navy bg-paper-card px-6 pt-8 pb-4 shadow-[5px_5px_0_var(--color-blush-deep)] ${className}`}
     >
+      {/* strip of tape */}
       <span
         aria-hidden="true"
-        className="absolute -top-4 left-6 flex h-9 w-9 items-center justify-center rounded-full bg-[#C85A32] text-white shadow-md shadow-[#C85A32]/30"
-      >
-        <Quote size={16} fill="currentColor" />
-      </span>
+        className="absolute -top-3 left-1/2 h-6 w-[5.5rem] -translate-x-1/2 -rotate-3 bg-highlight/80 [clip-path:polygon(0_0,100%_0,98%_25%,100%_50%,98%_75%,100%_100%,0_100%,2%_75%,0_50%,2%_25%)]"
+      />
 
       {/* All quotes share one grid cell, so the card height never jumps */}
       <div className="grid">
@@ -76,29 +74,35 @@ export default function TestimonialCard({ className = '' }: TestimonialCardProps
               i === index ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
           >
-            <blockquote className="text-lg sm:text-xl leading-relaxed text-[#2F3E56] italic text-pretty">
+            <blockquote className="font-display text-lg sm:text-xl leading-relaxed text-navy italic text-pretty">
               &ldquo;{t.quote}&rdquo;
             </blockquote>
-            <figcaption className="mt-3.5 text-base font-semibold text-[#1E2B45]">
+            <figcaption className="mt-3.5 text-base font-semibold text-navy">
               &mdash; {t.author}
             </figcaption>
           </figure>
         ))}
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
-        {TESTIMONIALS.map((t, i) => (
-          <button
-            key={t.author}
-            type="button"
-            onClick={() => setIndex(i)}
-            aria-label={`Show testimonial ${i + 1} of ${total}`}
-            aria-current={i === index}
-            className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-              i === index ? 'w-7 bg-[#C85A32]' : 'w-2.5 bg-[#1E2B45]/25 hover:bg-[#1E2B45]/45'
-            }`}
-          />
-        ))}
+      <div className="mt-4 flex items-center justify-between border-t border-dashed border-navy/30 pt-3">
+        <span className="text-xs font-semibold tracking-[0.14em] text-steel/80" aria-hidden="true">
+          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        </span>
+
+        <div className="flex items-center gap-2">
+          {TESTIMONIALS.map((t, i) => (
+            <button
+              key={t.author}
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-label={`Show testimonial ${i + 1} of ${total}`}
+              aria-current={i === index}
+              className={`h-1.5 transition-all duration-300 cursor-pointer ${
+                i === index ? 'w-5 bg-terracotta' : 'w-1.5 bg-navy/25 hover:bg-navy/45'
+              }`}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
